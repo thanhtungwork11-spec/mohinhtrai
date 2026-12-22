@@ -32,9 +32,14 @@
         <a href="#pitch">BGK 3p</a>
       </nav>
 
-      <div class="deadline-pill">
-        <span class="deadline-dot"></span>
-        Hạn nộp BTC: 25/12
+      <div class="header-actions">
+        <div class="deadline-pill">
+          <span class="deadline-dot"></span>
+          <span id="heroDeadlineText">Hạn BTC: 25/12</span>
+        </div>
+        <button id="btnUserStudio" class="user-btn" title="Đăng nhập / Quản trị & Mã nguồn">
+          👤 Đăng nhập
+        </button>
       </div>
     </div>
   </header>
@@ -45,15 +50,15 @@
       <div class="hero-header">
         <div>
           <div class="eyebrow">Cuộc thi Gian trại Sinh viên TW Hội • 77 năm Ngày truyền thống HSSV (09/01)</div>
-          <h1>TRẠM VŨ TRỤ 5 TỐT — UET S-TECH STATION</h1>
+          <h1 id="heroTitle">TRẠM VŨ TRỤ 5 TỐT — UET S-TECH STATION</h1>
           <p class="hero-tagline">
-            <strong>“5 Cánh Sao Công Nghệ – Kiến Tạo Tương Lai”</strong> • Mô hình gian trại tương tác trực quan đúng tỉ lệ chuẩn <strong>3m × 5m × 3,6m</strong> tại SVĐ Học viện An ninh nhân dân.
+            <strong id="heroTagline">“5 Cánh Sao Công Nghệ – Kiến Tạo Tương Lai”</strong> • Mô hình gian trại tương tác trực quan đúng tỉ lệ chuẩn <strong>3m × 5m × 3,6m</strong> tại <span id="heroVenue">SVĐ Học viện An ninh nhân dân (C500), Hà Nội</span>.
           </p>
         </div>
         <div class="meta-chips">
-          <span class="meta-chip">📅 09/01/2027 • 08:00–17:30</span>
-          <span class="meta-chip">⚖️ 50% BGK + 50% Bình chọn</span>
-          <span class="meta-chip">👥 20 Thành viên (5SS • RC • uetX)</span>
+          <span id="heroDateChip" class="meta-chip">📅 09/01/2027 • 08:00–17:30</span>
+          <span id="heroScoringChip" class="meta-chip">⚖️ 50% BGK + 50% Bình chọn</span>
+          <span id="heroTeamChip" class="meta-chip">👥 20 Thành viên (5SS • RC • uetX)</span>
         </div>
       </div>
 
@@ -351,9 +356,22 @@
 
     <footer class="footer">
       <div><strong>UET S-Tech Station</strong> • Đề án Liên quân 5SS × UET Robotics Club (RC) × CLB Điện tử & Tự động hóa (uetX)</div>
-      <div>Cuộc thi Gian trại Sinh viên S-Creative Zone • 09/01/2027 • SVĐ Học viện An ninh nhân dân</div>
+      <div id="cloudSyncBadge">Cuộc thi Gian trại Sinh viên S-Creative Zone • 09/01/2027 • SVĐ Học viện An ninh nhân dân</div>
     </footer>
   </main>
+
+  <!-- Studio Slide-Over Drawer (Auth + Live CMS + Open Source + User Management) -->
+  <div id="studioBackdrop" class="studio-backdrop" aria-hidden="true"></div>
+  <aside id="studioDrawer" class="studio-drawer" aria-label="Bảng điều khiển User & Chỉnh sửa Web">
+    <div class="studio-header">
+      <div>
+        <div class="studio-header-title">UET S-Tech Studio</div>
+        <div id="studioHeaderSub" class="studio-header-sub">Quản trị User • Chỉnh sửa Web • Mã nguồn mở</div>
+      </div>
+      <button id="btnCloseStudio" class="studio-close" aria-label="Đóng bảng điều khiển">✕</button>
+    </div>
+    <div id="studioBody" class="studio-body"></div>
+  </aside>
 
   <script type="module" src="/src/main.js"></script>
 </body>
