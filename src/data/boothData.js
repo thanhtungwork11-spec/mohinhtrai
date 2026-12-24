@@ -2,7 +2,7 @@ export const EVENT_META = {
   name: 'S-Creative Zone – Không gian Sáng tạo Sinh viên 2027',
   code: 'HSV-ACT-2027-5J4Z6D',
   conceptName: 'TRẠM VŨ TRỤ 5 TỐT — UET S-TECH STATION',
-  tagline: '5 Cánh Sao Công Nghệ – Handmade Siêu Tiết Kiệm (~1 Triệu)',
+  tagline: 'ONE UET – INNOVATIVE THINKING FOR THE FUTURE',
   organizer: 'Trung ương Hội Sinh viên Việt Nam',
   date: 'Thứ Bảy, 09/01/2027 • 08:00 – 17:30',
   deadline: '25/12/2026',

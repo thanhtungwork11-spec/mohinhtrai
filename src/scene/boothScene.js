@@ -84,7 +84,7 @@ function makeHotspotMarker(label, colorHex) {
   return sprite;
 }
 
-function createBuntingLine(p1, p2, sag, flagCount, colors, flagW = 0.16, flagH = 0.22) {
+function createBuntingLine(p1, p2, sag, flagCount, colors, flagW = 0.14, flagH = 0.2) {
   const group = new THREE.Group();
   const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
   mid.y -= sag;
@@ -193,6 +193,75 @@ function createHangingClubFlag({ width, height, texture, rodColor = '#d97706' })
   pivot.add(fringe);
 
   return pivot;
+}
+
+/**
+ * Create a flagpole with handle (cờ có chuôi) to cross diagonally on the background wall
+ */
+function createPoleFlag({ poleLength, flagW, flagH, texture, side = 'left', poleColor = '#d4af37', gripColor = '#1e293b' }) {
+  const group = new THREE.Group();
+
+  // Main pole shaft (local origin at bottom of pole)
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.022, 0.026, poleLength, 12),
+    new THREE.MeshStandardMaterial({ color: poleColor, metalness: 0.55, roughness: 0.3 })
+  );
+  shaft.position.y = poleLength / 2;
+  shaft.castShadow = true;
+  group.add(shaft);
+
+  // Wrapped handle grip at bottom of pole (chuôi cờ)
+  const grip = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.032, 0.36, 12),
+    new THREE.MeshStandardMaterial({ color: gripColor, roughness: 0.75 })
+  );
+  grip.position.y = 0.18;
+  group.add(grip);
+
+  // Bottom rounded pommel cap
+  const pommel = new THREE.Mesh(
+    new THREE.SphereGeometry(0.038, 12, 10),
+    new THREE.MeshStandardMaterial({ color: '#f59e0b', metalness: 0.6, roughness: 0.25 })
+  );
+  pommel.position.y = 0;
+  group.add(pommel);
+
+  // Decorative top spear/orb finial
+  const finial = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.068, 0),
+    new THREE.MeshStandardMaterial({ color: '#ffc82c', metalness: 0.7, roughness: 0.2 })
+  );
+  finial.position.y = poleLength + 0.05;
+  finial.scale.set(0.75, 1.35, 0.75);
+  group.add(finial);
+
+  // Flag cloth attached near top of pole, extending outward (left or right)
+  const clothPivot = new THREE.Group();
+  clothPivot.position.set(0, poleLength - 0.12, 0.01);
+
+  const flagGeo = new THREE.PlaneGeometry(flagW, flagH, 10, 6);
+  // Shift geometry so one edge is attached to the pole
+  const xOffset = side === 'left' ? -flagW / 2 - 0.02 : flagW / 2 + 0.02;
+  flagGeo.translate(xOffset, -flagH / 2, 0);
+
+  const flagMat = new THREE.MeshStandardMaterial({
+    map: texture,
+    roughness: 0.68,
+    side: THREE.DoubleSide
+  });
+  const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+  flagMesh.castShadow = true;
+
+  // Golden border edge accent near pole sleeve
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.032, flagH + 0.04, 10),
+    new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.45 })
+  );
+  sleeve.position.set(0, -flagH / 2, 0);
+  clothPivot.add(sleeve, flagMesh);
+
+  group.add(clothPivot);
+  return { group, clothMesh: flagMesh, clothPivot };
 }
 
 function createBalloonCluster(colors) {
@@ -322,7 +391,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   });
 
   // =========================================================
-  // 2. BOOTH STRUCTURE (5.0m W x 3.0m D x 3.6m H) - BUDGET FLOOR
+  // 2. BOOTH STRUCTURE (5.0m W x 3.0m D x 3.6m H)
   // =========================================================
   const boothGroup = new THREE.Group();
   scene.add(boothGroup);
@@ -393,55 +462,133 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(sideLeft, sideRight);
 
   // =========================================================
-  // 3. HANDMADE BUDGET GATE HEADER + BUNTING + PAPER STAR
+  // 3. REDESIGNED HORIZONTAL HEADER (WITH OFFICIAL UET LOGO & SLOGAN)
   // =========================================================
   const archGroup = new THREE.Group();
 
-  const archTex = createCanvasTexture(1024, 200, (ctx, w, h) => {
-    ctx.fillStyle = '#0b1f4b';
+  const headerCanvas = document.createElement('canvas');
+  headerCanvas.width = 1280;
+  headerCanvas.height = 240;
+  const headerCtx = headerCanvas.getContext('2d');
+  const archTex = new THREE.CanvasTexture(headerCanvas);
+  archTex.colorSpace = THREE.SRGBColorSpace;
+  archTex.anisotropy = 4;
+
+  function drawHeaderBanner(logoImg = null) {
+    const w = headerCanvas.width;
+    const h = headerCanvas.height;
+    const ctx = headerCtx;
+
+    // Sleek dark navy-blue VNU-UET gradient background
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, '#071a3e');
+    grad.addColorStop(0.5, '#0b3270');
+    grad.addColorStop(1, '#071a3e');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 14;
-    ctx.strokeRect(7, 7, w - 14, h - 14);
-    ctx.setLineDash([16, 10]);
+    // Subtle geometric tech accent lines
+    ctx.strokeStyle = 'rgba(0, 210, 255, 0.25)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w - 220, 0);
+    ctx.lineTo(w - 110, h);
+    ctx.moveTo(w - 160, 0);
+    ctx.lineTo(w - 50, h);
+    ctx.stroke();
+
+    // Crisp outer gold + cyan double frame
     ctx.strokeStyle = '#ffc82c';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(20, 20, w - 40, h - 40);
-    ctx.setLineDash([]);
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+    ctx.strokeStyle = 'rgba(0, 210, 255, 0.65)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 18, w - 36, h - 36);
 
-    ctx.fillStyle = '#ffc82c';
-    drawCanvasStar(ctx, 72, 100, 30, 13, 5);
-    ctx.fill();
-    drawCanvasStar(ctx, w - 72, 100, 30, 13, 5);
-    ctx.fill();
-
+    // Left White Circle Badge holding official UET Logo
+    const logoCx = 132;
+    const logoCy = h / 2;
+    const logoR = 82;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 54px "Be Vietnam Pro", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('UET S-TECH STATION', w / 2, 98);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#00d2ff';
+    ctx.stroke();
 
+    if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+      ctx.beginPath();
+      ctx.arc(logoCx, logoCy, logoR - 4, 0, Math.PI * 2);
+      ctx.clip();
+      const pad = 10;
+      const drawSize = (logoR - pad) * 2;
+      ctx.drawImage(logoImg, logoCx - drawSize / 2, logoCy - drawSize / 2, drawSize, drawSize);
+    } else {
+      // Fallback monogram if image fails to load
+      ctx.fillStyle = '#00427a';
+      ctx.font = '800 44px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('UET', logoCx, logoCy);
+    }
+    ctx.restore();
+
+    // Vertical divider bar between logo and title
     ctx.fillStyle = '#ffc82c';
-    ctx.font = '700 26px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('5SS × RC × uetX × ACUET  •  HANDMADE ~1 TRIỆU', w / 2, 152);
-  });
+    ctx.fillRect(242, 46, 5, h - 92);
+
+    // Right-side title & official slogan
+    const textCenterX = 720;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 66px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('UET S-TECH STATION', textCenterX, 118);
+
+    // Official English slogan
+    ctx.fillStyle = '#ffc82c';
+    ctx.font = '700 28px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('ONE UET – INNOVATIVE THINKING FOR THE FUTURE', textCenterX, 174);
+
+    // Small coalition tag line
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('5SS  ×  RC  ×  uetX  ×  ACUET  •  VNU-UET', textCenterX, 206);
+
+    // Subtle right-side decorative star emblem
+    ctx.fillStyle = 'rgba(255, 200, 44, 0.9)';
+    drawCanvasStar(ctx, w - 95, h / 2, 34, 15, 5);
+    ctx.fill();
+
+    archTex.needsUpdate = true;
+  }
+
+  // Initial draw + load real official UET logo from /assets/uet-logo.png
+  drawHeaderBanner(null);
+  const uetLogoImg = new Image();
+  uetLogoImg.crossOrigin = 'anonymous';
+  uetLogoImg.onload = () => drawHeaderBanner(uetLogoImg);
+  uetLogoImg.src = './assets/uet-logo.png';
 
   const archBoard = new THREE.Mesh(
-    new THREE.BoxGeometry(4.72, 0.62, 0.04),
+    new THREE.BoxGeometry(4.84, 0.72, 0.05),
     [
-      new THREE.MeshStandardMaterial({ color: '#b45309' }),
-      new THREE.MeshStandardMaterial({ color: '#b45309' }),
-      new THREE.MeshStandardMaterial({ color: '#b45309' }),
-      new THREE.MeshStandardMaterial({ color: '#b45309' }),
-      new THREE.MeshStandardMaterial({ map: archTex, roughness: 0.78 }),
-      new THREE.MeshStandardMaterial({ color: '#92400e', roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: '#00d2ff' }),
+      new THREE.MeshStandardMaterial({ color: '#00d2ff' }),
+      new THREE.MeshStandardMaterial({ color: '#0b1f4b' }),
+      new THREE.MeshStandardMaterial({ color: '#0b1f4b' }),
+      new THREE.MeshStandardMaterial({ map: archTex, roughness: 0.42 }),
+      new THREE.MeshStandardMaterial({ color: '#071a3e', roughness: 0.9 })
     ]
   );
-  archBoard.position.set(0, 3.06, 1.5);
+  archBoard.position.set(0, 3.12, 1.5);
   archBoard.castShadow = true;
   archGroup.add(archBoard);
 
-  const starGeo = new THREE.ExtrudeGeometry(createStarShape(0.28, 0.12, 5), {
+  // Golden 5-Point Star on top center of header
+  const starGeo = new THREE.ExtrudeGeometry(createStarShape(0.26, 0.11, 5), {
     depth: 0.04,
     bevelEnabled: true,
     bevelThickness: 0.015,
@@ -450,28 +597,122 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   });
   const starMesh = new THREE.Mesh(
     starGeo,
-    new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.45, metalness: 0.15 })
+    new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.35, metalness: 0.25 })
   );
-  starMesh.position.set(0, 3.56, 1.52);
+  starMesh.position.set(0, 3.62, 1.52);
   starMesh.castShadow = true;
   archGroup.add(starMesh);
 
-  const wingMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 });
+  const wingMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 });
   [-1, 1].forEach((dir) => {
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.025), wingMat);
-    wing.position.set(dir * 0.42, 3.53, 1.52);
-    wing.rotation.z = dir * 0.25;
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.025), wingMat);
+    wing.position.set(dir * 0.4, 3.59, 1.52);
+    wing.rotation.z = dir * 0.24;
     archGroup.add(wing);
   });
 
-  const frontBunting = createBuntingLine(
-    new THREE.Vector3(-2.45, 2.74, 1.52),
-    new THREE.Vector3(2.45, 2.74, 1.52),
-    0.26,
-    18,
-    ['#ffc82c', '#00d2ff', '#ffffff', '#0b1f4b', '#22c55e']
+  // =========================================================
+  // 3A. HANGING LED "UET X" SIGNBOARD ON THE FRONT ROOF CROSSBAR
+  // =========================================================
+  const uetxLedGroup = new THREE.Group();
+  uetxLedGroup.position.set(0, 2.48, 1.48);
+
+  const uetxTex = createCanvasTexture(640, 200, (ctx, w, h) => {
+    // Dark slate-teal panel matching reference photo
+    ctx.fillStyle = '#18323e';
+    ctx.beginPath();
+    ctx.roundRect(6, 6, w - 12, h - 12, 18);
+    ctx.fill();
+
+    // Subtle LED inner glow border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Crisp bright white "UET" + yellow "X" with LED glow
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 132px "Be Vietnam Pro", sans-serif';
+
+    // White "UET" with subtle soft glow
+    ctx.save();
+    ctx.shadowColor = '#e0f2fe';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText('UET', w * 0.37, h / 2 + 8);
+    ctx.restore();
+
+    // Yellow "X" with warm LED glow
+    ctx.save();
+    ctx.shadowColor = '#facc15';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = '#facc15';
+    ctx.fillText('X', w * 0.78, h / 2 + 8);
+    ctx.restore();
+
+    // Thin dark outline for sharp outdoor daytime readability
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.strokeText('UET', w * 0.37, h / 2 + 8);
+    ctx.strokeText('X', w * 0.78, h / 2 + 8);
+  });
+
+  const uetxFaceMat = new THREE.MeshStandardMaterial({
+    map: uetxTex,
+    emissive: '#f8fafc',
+    emissiveMap: uetxTex,
+    emissiveIntensity: 0.75,
+    roughness: 0.28
+  });
+
+  const uetxPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(1.18, 0.36, 0.045),
+    [
+      new THREE.MeshStandardMaterial({ color: '#0f232c', roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: '#0f232c', roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: '#0f232c', roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: '#0f232c', roughness: 0.5 }),
+      uetxFaceMat,
+      new THREE.MeshStandardMaterial({ color: '#0f232c', roughness: 0.8 })
+    ]
   );
-  archGroup.add(frontBunting);
+  uetxPanel.castShadow = true;
+  uetxLedGroup.add(uetxPanel);
+
+  // Two metal hanging wires connecting UET X sign up to front roof crossbar (y=2.76)
+  const wireMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.7, roughness: 0.3 });
+  [-0.44, 0.44].forEach((wx) => {
+    const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 8), wireMat);
+    hanger.position.set(wx, 0.23, 0);
+    uetxLedGroup.add(hanger);
+  });
+
+  // Subtle LED wash light underneath the hanging UET X sign
+  const uetxGlowLight = new THREE.PointLight('#bae6fd', 0.45, 2.2);
+  uetxGlowLight.position.set(0, -0.08, 0.18);
+  uetxLedGroup.add(uetxGlowLight);
+
+  archGroup.add(uetxLedGroup);
+
+  // Split front bunting neatly to left & right of the hanging UET X LED sign
+  archGroup.add(
+    createBuntingLine(
+      new THREE.Vector3(-2.45, 2.74, 1.52),
+      new THREE.Vector3(-0.66, 2.74, 1.52),
+      0.19,
+      8,
+      ['#ffc82c', '#00d2ff', '#ffffff', '#0b1f4b']
+    )
+  );
+  archGroup.add(
+    createBuntingLine(
+      new THREE.Vector3(0.66, 2.74, 1.52),
+      new THREE.Vector3(2.45, 2.74, 1.52),
+      0.19,
+      8,
+      ['#ffc82c', '#00d2ff', '#ffffff', '#22c55e']
+    )
+  );
   boothGroup.add(archGroup);
 
   // =========================================================
@@ -525,7 +766,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   leftPennant.position.set(-2.54, 2.58, 1.56);
   leftPennant.rotation.y = 0.22;
   boothGroup.add(leftPennant);
-  animatedFlags.push({ obj: leftPennant, phase: 0.4, amp: 0.045 });
+  animatedFlags.push({ obj: leftPennant, phase: 0.4, amp: 0.045, axis: 'x' });
 
   // Handmade Hollow Cardboard Check-in Frame (Left)
   const checkinGroup = new THREE.Group();
@@ -629,9 +870,8 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   rightPennant.position.set(2.54, 2.58, 1.56);
   rightPennant.rotation.y = -0.22;
   boothGroup.add(rightPennant);
-  animatedFlags.push({ obj: rightPennant, phase: 1.9, amp: 0.045 });
+  animatedFlags.push({ obj: rightPennant, phase: 1.9, amp: 0.045, axis: 'x' });
 
-  // Handmade 3-tier Directional Cardboard Signpost on Right Gate Pillar
   const signEntries = [
     { text: '← TRẠM 1: MAZE & UAV', y: 1.25, bg: '#0284c7', rot: 0.14 },
     { text: '↑ TRẠM 4: ROBOT PHÂN RÁC', y: 1.02, bg: '#16a34a', rot: -0.08 },
@@ -712,7 +952,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(qrGroup);
 
   // =========================================================
-  // 4. HANDMADE BACKGROUND WALL + HANGING SV5T (5SS) & RC FLAGS
+  // 4. HANDMADE BACKGROUND WALL + 2 CROSSED POLE FLAGS (CỜ CÓ CHUÔI ĐỂ CHÉO)
   // =========================================================
   const backdropTex = createCanvasTexture(1024, 640, (ctx, w, h) => {
     ctx.fillStyle = '#0d2252';
@@ -738,14 +978,12 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(w / 2, h - 80);
-    ctx.lineTo(w / 2, 225);
+    ctx.lineTo(w / 2, 240);
     const branches = [
-      [w / 2, 430, 390, 345, 325, 345],
-      [w / 2, 430, 634, 345, 699, 345],
-      [w / 2, 335, 415, 240, 355, 200],
-      [w / 2, 335, 609, 240, 669, 200],
-      [w / 2, 250, w / 2 - 55, 170, w / 2 - 85, 155],
-      [w / 2, 250, w / 2 + 55, 170, w / 2 + 85, 155]
+      [w / 2, 430, 390, 355, 325, 355],
+      [w / 2, 430, 634, 355, 699, 355],
+      [w / 2, 345, 415, 270, 355, 240],
+      [w / 2, 345, 609, 270, 669, 240]
     ];
     branches.forEach(([x1, y1, x2, y2, x3, y3]) => {
       ctx.moveTo(x1, y1);
@@ -755,11 +993,10 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.stroke();
 
     const leaves = [
-      [330, 335, '#4ade80'], [375, 295, '#facc15'], [415, 355, '#86efac'],
-      [360, 195, '#4ade80'], [420, 220, '#facc15'], [455, 165, '#4ade80'],
-      [512, 150, '#ffc82c'], [565, 170, '#4ade80'], [605, 220, '#fde047'],
-      [665, 195, '#4ade80'], [645, 340, '#86efac'], [695, 330, '#facc15'],
-      [460, 290, '#4ade80'], [565, 285, '#4ade80'], [512, 240, '#fde047']
+      [330, 345, '#4ade80'], [375, 305, '#facc15'], [415, 365, '#86efac'],
+      [360, 235, '#4ade80'], [420, 255, '#facc15'], [605, 255, '#fde047'],
+      [665, 235, '#4ade80'], [645, 350, '#86efac'], [695, 340, '#facc15'],
+      [460, 305, '#4ade80'], [565, 300, '#4ade80'], [512, 270, '#fde047']
     ];
     leaves.forEach(([lx, ly, col]) => {
       ctx.fillStyle = col;
@@ -781,9 +1018,13 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   backdropMesh.receiveShadow = true;
   boothGroup.add(backdropMesh);
 
-  // LEFT BACKGROUND FLAG: CLB SINH VIÊN 5 TỐT (SV5T / 5SS)
-  const flag5SSTex = createCanvasTexture(360, 520, (ctx, w, h) => {
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
+  // Decorative Crossed-Flag Wall Bracket / Gold Medallion at intersection
+  const crossedFlagsGroup = new THREE.Group();
+  crossedFlagsGroup.position.set(0, 1.48, -1.32);
+
+  // Horizontal SV5T Flag Texture (landscape 3:2)
+  const flag5SSTex = createCanvasTexture(480, 320, (ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, '#091a42');
     grad.addColorStop(1, '#153478');
     ctx.fillStyle = grad;
@@ -791,102 +1032,129 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
 
     ctx.strokeStyle = '#ffc82c';
     ctx.lineWidth = 14;
-    ctx.strokeRect(12, 12, w - 24, h - 24);
+    ctx.strokeRect(10, 10, w - 20, h - 20);
 
     ctx.fillStyle = '#ffc82c';
-    drawCanvasStar(ctx, w / 2, 175, 92, 39, 5);
+    drawCanvasStar(ctx, w * 0.34, h / 2, 74, 32, 5);
     ctx.fill();
 
     ctx.fillStyle = '#0b1f4b';
     ctx.beginPath();
-    ctx.arc(w / 2, 178, 34, 0, Math.PI * 2);
+    ctx.arc(w * 0.34, h / 2 + 2, 26, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
+    ctx.font = '800 20px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('5SS', w / 2, 180);
+    ctx.fillText('5SS', w * 0.34, h / 2 + 3);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('CỜ SV5T', w / 2, 325);
+    ctx.font = '800 40px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('SV5T', w * 0.72, h * 0.38);
     ctx.fillStyle = '#ffc82c';
-    ctx.font = '700 24px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('SINH VIÊN 5 TỐT', w / 2, 375);
-    ctx.fillStyle = '#93c5fd';
     ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('VNU - UET', w / 2, 425);
+    ctx.fillText('SINH VIÊN 5 TỐT', w * 0.72, h * 0.56);
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = '700 20px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('VNU-UET', w * 0.72, h * 0.72);
   });
 
-  const flag5SS = createHangingClubFlag({
-    width: 1.05,
-    height: 1.48,
-    texture: flag5SSTex,
-    rodColor: '#ffc82c'
-  });
-  flag5SS.position.set(-1.68, 2.5, -1.34);
-  boothGroup.add(flag5SS);
-  animatedFlags.push({ obj: flag5SS, phase: 0, amp: 0.03 });
-
-  // RIGHT BACKGROUND FLAG: UET ROBOTICS CLUB (RC)
-  const flagRCTex = createCanvasTexture(360, 520, (ctx, w, h) => {
+  // Horizontal RC Flag Texture (landscape 3:2)
+  const flagRCTex = createCanvasTexture(480, 320, (ctx, w, h) => {
     ctx.fillStyle = '#111827';
     ctx.fillRect(0, 0, w, h);
 
     ctx.fillStyle = '#ffc82c';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(w, 0);
-    ctx.lineTo(w, 250);
-    ctx.lineTo(0, 290);
+    ctx.lineTo(w * 0.58, 0);
+    ctx.lineTo(w * 0.42, h);
+    ctx.lineTo(0, h);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = '#ef4444';
-    ctx.fillRect(0, 278, w, 14);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.56, 0);
+    ctx.lineTo(w * 0.6, 0);
+    ctx.lineTo(w * 0.44, h);
+    ctx.lineTo(w * 0.4, h);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.strokeStyle = '#ffc82c';
     ctx.lineWidth = 14;
-    ctx.strokeRect(12, 12, w - 24, h - 24);
+    ctx.strokeRect(10, 10, w - 20, h - 20);
 
     ctx.fillStyle = '#111827';
     ctx.beginPath();
-    ctx.arc(w / 2, 140, 68, 0, Math.PI * 2);
+    ctx.arc(w * 0.28, h / 2, 58, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 5;
     ctx.stroke();
     ctx.fillStyle = '#ffc82c';
-    ctx.font = '800 54px "Be Vietnam Pro", sans-serif';
+    ctx.font = '800 44px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('RC', w / 2, 144);
+    ctx.fillText('RC', w * 0.28, h / 2 + 2);
 
     ctx.fillStyle = '#ffc82c';
-    ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('UET ROBOTICS', w / 2, 355);
+    ctx.font = '800 34px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('ROBOTICS', w * 0.74, h * 0.38);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('CLB ROBOTICS UET', w / 2, 405);
+    ctx.fillText('UET CLUB', w * 0.74, h * 0.56);
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '700 20px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('GEN 5.0 • VNU-UET', w / 2, 450);
+    ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('GEN 5.0', w * 0.74, h * 0.72);
   });
 
-  const flagRC = createHangingClubFlag({
-    width: 1.05,
-    height: 1.48,
-    texture: flagRCTex,
-    rodColor: '#f59e0b'
+  // SV5T Flag on pole angled up-left
+  const sv5tPoleFlag = createPoleFlag({
+    poleLength: 2.08,
+    flagW: 1.05,
+    flagH: 0.7,
+    texture: flag5SSTex,
+    side: 'left',
+    poleColor: '#d4af37',
+    gripColor: '#0b1f4b'
   });
-  flagRC.position.set(1.68, 2.5, -1.34);
-  boothGroup.add(flagRC);
-  animatedFlags.push({ obj: flagRC, phase: 2.2, amp: 0.03 });
+  sv5tPoleFlag.group.position.set(0.68, -0.78, 0.0);
+  sv5tPoleFlag.group.rotation.z = 0.62; // leans toward top-left
+  crossedFlagsGroup.add(sv5tPoleFlag.group);
+  animatedFlags.push({ obj: sv5tPoleFlag.clothPivot, phase: 0, amp: 0.07, axis: 'y' });
+
+  // RC Flag on pole angled up-right (crosses SV5T pole right in the center!)
+  const rcPoleFlag = createPoleFlag({
+    poleLength: 2.08,
+    flagW: 1.05,
+    flagH: 0.7,
+    texture: flagRCTex,
+    side: 'right',
+    poleColor: '#d4af37',
+    gripColor: '#111827'
+  });
+  rcPoleFlag.group.position.set(-0.68, -0.78, 0.04);
+  rcPoleFlag.group.rotation.z = -0.62; // leans toward top-right
+  crossedFlagsGroup.add(rcPoleFlag.group);
+  animatedFlags.push({ obj: rcPoleFlag.clothPivot, phase: 2.2, amp: 0.07, axis: 'y' });
+
+  // Small brass holder rosette where the two poles cross
+  const crossHolder = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.11, 0.06, 20),
+    new THREE.MeshStandardMaterial({ color: '#ffc82c', metalness: 0.65, roughness: 0.25 })
+  );
+  crossHolder.rotation.x = Math.PI / 2;
+  crossHolder.position.set(0, -0.02, 0.04);
+  crossedFlagsGroup.add(crossHolder);
+
+  boothGroup.add(crossedFlagsGroup);
 
   const backBunting = createBuntingLine(
     new THREE.Vector3(-2.35, 2.66, -1.32),
     new THREE.Vector3(2.35, 2.66, -1.32),
-    0.22,
+    0.2,
     16,
     ['#ffc82c', '#ffffff', '#00d2ff', '#4ade80']
   );
@@ -918,7 +1186,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   st1Table.position.set(-1.85, 0.02, 0.08);
   boothGroup.add(st1Table);
 
-  // Wooden Micromouse Maze (uetX)
   const mazeGroup = new THREE.Group();
   mazeGroup.position.set(-1.85, 0.8, 0.35);
   const mazeBase = new THREE.Mesh(
@@ -950,7 +1217,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   mazeGroup.add(mouseBot);
   boothGroup.add(mazeGroup);
 
-  // ACUET UAV / Quadcopter Drone Display Stand (Aerospace Club UET)
   const uavStand = new THREE.Mesh(
     new THREE.CylinderGeometry(0.06, 0.1, 0.22, 14),
     new THREE.MeshStandardMaterial({ color: '#4f46e5', roughness: 0.5 })
@@ -989,7 +1255,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   st4Table.position.set(0, 0.02, -0.92);
   boothGroup.add(st4Table);
 
-  // Articulated 3D-printed Robotic Arm (Waste Sorting Eco-Bot by RC) in Center of Station 4
   const armBaseGroup = new THREE.Group();
   armBaseGroup.position.set(0.0, 0.8, -1.04);
   const armPedestal = new THREE.Mesh(
@@ -1021,7 +1286,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     new THREE.MeshStandardMaterial({ color: '#00d2ff', metalness: 0.4 })
   );
   claw.position.set(0, 0.21, 0.17);
-  // Lightweight foam waste cube held/sorted by the claw
   const heldWaste = new THREE.Mesh(
     new THREE.BoxGeometry(0.05, 0.05, 0.05),
     new THREE.MeshStandardMaterial({ color: '#4ade80', roughness: 0.6 })
@@ -1032,7 +1296,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   armBaseGroup.add(armJoint1);
   boothGroup.add(armBaseGroup);
 
-  // 3 Handmade Mini Waste-Sorting Bins in front of Robotic Arm (Organic / Recyclable / Non-recyclable)
   const binSpecs = [
     { x: -0.28, color: '#16a34a', label: 'HỮU CƠ' },
     { x: 0.0, color: '#eab308', label: 'TÁI CHẾ' },
@@ -1056,7 +1319,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
       [
         new THREE.MeshStandardMaterial({ color: b.color }),
         new THREE.MeshStandardMaterial({ color: b.color }),
-        new THREE.MeshStandardMaterial({ color: '#0f172a' }), // open top dark interior
+        new THREE.MeshStandardMaterial({ color: '#0f172a' }),
         new THREE.MeshStandardMaterial({ color: b.color }),
         new THREE.MeshStandardMaterial({ map: binTex }),
         new THREE.MeshStandardMaterial({ color: b.color })
@@ -1067,7 +1330,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     boothGroup.add(binMesh);
   });
 
-  // Compact supplementary IoT Sprout Dome on left side of Station 4 table (optional uetX green display)
   const domeGroup = new THREE.Group();
   domeGroup.position.set(-0.62, 0.8, -0.92);
   const domeBase = new THREE.Mesh(
@@ -1091,7 +1353,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   domeGroup.add(domeBase, glassDome);
   boothGroup.add(domeGroup);
 
-  // Basket of Handmade Paper Leaves & Pens for the Tech Tree on right side of Station 4 table
   const leafBasket = new THREE.Mesh(
     new THREE.BoxGeometry(0.24, 0.09, 0.18),
     new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.9 })
@@ -1106,7 +1367,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   st23Table.position.set(1.85, 0.02, 0.12);
   boothGroup.add(st23Table);
 
-  // Handmade wooden/cardboard base for 5SS Steady-Hand Wire Buzz game
   const wireBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.32, 0.04, 0.76),
     new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.8 })
@@ -1127,7 +1387,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   );
   boothGroup.add(wireMesh);
 
-  // Bright Red LED indicator for outdoor visibility
   const buzzLed = new THREE.Mesh(
     new THREE.SphereGeometry(0.046, 12, 12),
     new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 0.9 })
@@ -1361,8 +1620,8 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     { id: 'station1', label: '1', name: 'Trạm 1: Học tập (Micromouse & UAV • uetX × ACUET)', pos: [-1.85, 1.6, 0.1], color: '#0284c7' },
     { id: 'station2', label: '2', name: 'Trạm 2: Thể lực (Luồn dây khéo léo • 5SS)', pos: [1.85, 1.6, -0.35], color: '#d97706' },
     { id: 'station3', label: '3', name: 'Trạm 3: Hội nhập (Visa 8 ngôn ngữ • 5SS)', pos: [1.85, 1.65, 0.72], color: '#4f46e5' },
-    { id: 'station4', label: '4', name: 'Trạm 4: Tình nguyện (Tay Robot phân loại rác • RC × 5SS)', pos: [0, 1.68, -0.88], color: '#16a34a' },
-    { id: 'station5', label: '5', name: 'Trạm 5: Robot Nhện, Cổng Handmade & QR Vote', pos: [-0.25, 0.85, 2.05], color: '#0b1f4b' }
+    { id: 'station4', label: '4', name: 'Trạm 4: Tay Robot phân loại rác & 2 Cờ chéo SV5T×RC', pos: [0, 1.68, -0.88], color: '#16a34a' },
+    { id: 'station5', label: '5', name: 'Trạm 5: Robot Nhện, Biển LED UET X & QR Vote', pos: [-0.25, 0.85, 2.05], color: '#0b1f4b' }
   ];
 
   const hotspotSprites = [];
@@ -1471,8 +1730,14 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
 
     if (!reducedMotion) {
       animatedFlags.forEach((f) => {
-        f.obj.rotation.x = Math.sin(elapsed * 2.1 + f.phase) * f.amp;
+        const val = Math.sin(elapsed * 2.1 + f.phase) * f.amp;
+        if (f.axis === 'y') f.obj.rotation.y = val;
+        else f.obj.rotation.x = val;
       });
+
+      // Subtle LED pulse on hanging UET X signboard
+      uetxFaceMat.emissiveIntensity = 0.65 + Math.sin(elapsed * 2.6) * 0.22;
+      uetxGlowLight.intensity = 0.38 + Math.sin(elapsed * 2.6) * 0.14;
 
       spinWheelMesh.rotation.x = elapsed * 0.45;
 
@@ -1485,7 +1750,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
       droneGroup.position.y = 1.07 + Math.sin(elapsed * 2.5) * 0.025;
       droneProps.forEach((p) => { p.rotation.y += dt * 18; });
 
-      // Waste-sorting Robotic Arm at Station 4 smoothly sweeping across the 3 mini bins
       armJoint1.rotation.y = Math.sin(elapsed * 0.95) * 0.65;
       armJoint2.rotation.x = Math.sin(elapsed * 1.9) * 0.22;
 
