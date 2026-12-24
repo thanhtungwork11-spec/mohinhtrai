@@ -319,7 +319,7 @@ filterTabs.querySelectorAll('.filter-tab').forEach((tab) => {
   });
 });
 
-// Budget calculator
+// Budget calculator (ultra-saving ~1M VND edition)
 const chkSeeds = document.getElementById('chkSeeds');
 const inpSupport = document.getElementById('inpSupport');
 const lblSupport = document.getElementById('lblSupport');
@@ -329,7 +329,7 @@ const outPerClub = document.getElementById('outPerClub');
 
 function updateBudget() {
   const baseBudget = appState.budget.reduce((acc, item) => acc + (Number(item.cost) || 0), 0);
-  const seedsExtra = chkSeeds.checked ? 450000 : 0;
+  const seedsExtra = chkSeeds.checked ? 150000 : 0;
   const total = baseBudget + seedsExtra;
   const support = parseInt(inpSupport.value, 10);
   const net = Math.max(0, total - support);
