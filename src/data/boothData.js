@@ -8,7 +8,7 @@ export const EVENT_META = {
   deadline: '25/12/2026',
   venue: 'Sân vận động Học viện An ninh nhân dân (C500), Hà Nội',
   dimensions: '3m × 5m × cao 3,6m (15m²)',
-  teamLimit: 'Tối đa 20 thành viên (5SS: 7 • RC: 7 • uetX: 6)',
+  teamLimit: 'Tối đa 20 thành viên (5SS: 6 • RC: 6 • uetX: 5 • ACUET: 3)',
   scoring: '50% Ban Giám khảo + 50% Bình chọn trực tiếp'
 };
 
@@ -18,18 +18,18 @@ export const CAMERA_PRESETS = {
     label: 'Toàn cảnh',
     pos: [5.2, 3.8, 6.4],
     target: [0, 1.45, 0.2],
-    title: 'Tổng thể Gian trại UET S-Tech Station — Phiên bản Handmade (~1 Triệu)',
-    badge: '5SS × RC × uetX • ~1TR',
-    club: 'Liên quân 3 CLB VNU-UET',
+    title: 'Tổng thể Gian trại UET S-Tech Station — Liên quân 4 CLB (~1 Triệu)',
+    badge: '5SS × RC × uetX × ACUET',
+    club: 'Liên quân 4 CLB VNU-UET',
     summary:
-      'Tối ưu chi phí còn ~1,05 triệu đồng bằng cách tận dụng 100% robot có sẵn (Robot Nhện, Micromouse, Lồng ươm IoT, Cánh tay Robot), kết hợp vách sau Handmade treo Cờ SV5T + Cờ RC và trang trí 2 bên cổng bằng dây ruy-băng, cờ đuôi nheo, khung check-in bìa carton tái chế.',
+      'Tối ưu chi phí còn ~1,05 triệu đồng (~263k/CLB) với 4 CLB (5SS, RC, uetX và CLB Hàng không Vũ trụ ACUET): kết hợp Robot Nhện, Micromouse, UAV/Drone, Cánh tay Robot phân loại rác cùng vách sau Handmade treo Cờ SV5T + Cờ RC.',
     specs: [
       'Khung chuẩn BTC: ngang 5,0m × sâu 3,0m × cao 3,6m (mượn bàn ghế & khăn trải Đoàn-Hội: 0đ)',
-      'Background Handmade đơn giản: vải nền navy + Cây Công Nghệ dán băng dính + treo Cờ SV5T & Cờ RC sẵn có',
-      '2 bên cổng trang trí lại: quấn ruy-băng xoắn, cờ đuôi nheo 5SS/RC, bóng bay, khung check-in carton & biển chỉ dẫn',
-      'Tổng dự toán chỉ ~1.050.000đ (~350.000đ/CLB khi chưa tính hỗ trợ BTC)'
+      'Background Handmade đơn giản: vải nền navy + Cây Công Nghệ + treo Cờ SV5T & Cờ RC sẵn có',
+      '2 bên cổng trang trí lại: quấn ruy-băng xoắn, cờ đuôi nheo 4 CLB, bóng bay, khung check-in carton & biển chỉ dẫn',
+      'Tổng dự toán chỉ ~1.050.000đ (~262.500đ/CLB khi chia 4 CLB trước hỗ trợ BTC)'
     ],
-    judgePoint: 'Ghi điểm mạnh tinh thần sinh viên sáng tạo – tái chế – tiết kiệm nhưng vẫn có Robot sống chuyển động nổi bật nhất sân vận động.'
+    judgePoint: 'Ghi điểm mạnh tinh thần sinh viên sáng tạo – tái chế – tiết kiệm nhưng vẫn có Robot sống & công nghệ hàng không nổi bật nhất sân vận động.'
   },
   facade: {
     id: 'facade',
@@ -38,13 +38,13 @@ export const CAMERA_PRESETS = {
     target: [0, 1.85, 1.2],
     title: 'Thiết kế lại Mặt tiền & 2 Bên Cổng — Handmade Rực Rỡ Chi Phí Thấp',
     badge: 'Tiết kiệm ~2,7TR',
-    club: '5SS Handmade • RC & uetX Dựng khung',
+    club: '5SS Handmade • RC, uetX & ACUET Dựng khung',
     summary:
-      'Thay toàn bộ vòm CNC foamex 3 triệu bằng biển tên bìa cứng/vải sơn viền kraft, ngôi sao gấp giấy 3D + dây cờ tam giác căng ngang. Hai cột cổng được làm mới hoàn toàn bằng bản sắc riêng của 5SS (trái) và RC × uetX (phải).',
+      'Thay toàn bộ vòm CNC foamex 3 triệu bằng biển tên bìa cứng/vải sơn viền kraft, ngôi sao gấp giấy 3D + dây cờ tam giác căng ngang. Hai cột cổng được làm mới hoàn toàn bằng bản sắc 5SS (trái) và liên quân công nghệ RC × uetX × ACUET (phải).',
     specs: [
       'Nóc cổng: Biển tên handmade buộc dây + sao vàng giấy 3D + cánh bồ câu 77 năm + dây cờ tam giác 5 màu',
       'Cột trái (5SS): Quấn ruy-băng navy-vàng, cờ đuôi nheo 5SS, chùm bóng bay + Khung Check-in bìa carton rỗng ruột',
-      'Cột phải (RC × uetX): Quấn ruy-băng vàng-đen, cờ đuôi nheo RC, biển chỉ dẫn mũi tên 3 tầng + Bảng chữ A QR Vote A3 ép plastic',
+      'Cột phải (RC × uetX × ACUET): Quấn ruy-băng vàng-đen, cờ đuôi nheo 3 CLB công nghệ, biển chỉ dẫn 3 tầng + Bảng chữ A QR Vote A3',
       'Chi phí toàn bộ mặt tiền & 2 bên cổng: dưới 280.000đ (không cần cắt CNC hay in Standee đắt tiền)'
     ],
     judgePoint: 'Cân đối 2 cánh cổng, hút mắt từ xa nhờ màu sắc tương phản & cờ phướn tung bay ngoài trời, lại thân thiện môi trường.'
@@ -58,50 +58,50 @@ export const CAMERA_PRESETS = {
     badge: 'Layout 15m²',
     club: 'Điều phối luồng khách 5SS',
     summary:
-      'Giữ nguyên luồng chữ U thông thoáng cho 2 chiều khách vào – ra. Sàn trải bạt dã ngoại/thảm mượn CLB + kẻ viền băng dính màu vàng-cyan trước cổng làm đường đua Robot Nhện.',
+      'Luồng chữ U thông thoáng cho 2 chiều khách vào – ra. Sàn trải bạt dã ngoại/thảm mượn CLB + kẻ viền băng dính màu vàng-cyan trước cổng làm đường đua Robot Nhện.',
     specs: [
-      'Cánh trái (1,6m): Trạm 1 uetX (Micromouse, dò line, Drone) đặt trong bóng râm chống lóa cảm biến',
-      'Trung tâm (1,8m): Trạm 4 Eco-Tech đặt ngay trước vách Handmade treo Cờ SV5T (trái) + Cây 5 Tốt (giữa) + Cờ RC (phải)',
-      'Cánh phải (1,6m): Trạm 2 RC (Luồn dây LED, Rubik, Tay Robot) & Trạm 3 5SS (Visa 8 ngôn ngữ)',
+      'Cánh trái (1,6m): Trạm 1 uetX × ACUET (Micromouse, dò line, mô hình UAV/Drone) đặt trong bóng râm',
+      'Trung tâm (1,8m): Trạm 4 RC × 5SS (Cánh tay Robot phân loại rác + 3 thùng rác mini + Cây 5 Tốt & Cờ SV5T/RC)',
+      'Cánh phải (1,6m): Trạm 2 5SS (Luồn dây khéo léo tự chuẩn bị) & Trạm 3 5SS (Visa 8 ngôn ngữ 0% điện)',
       'Mép trước: Khu Robot Nhện kẻ băng dính màu + Khung check-in carton (trái) & Bảng QR chữ A (phải)'
     ],
-    judgePoint: 'Tối giản vật tư nhưng vẫn giữ nguyên công suất phục vụ 3–4 khách/phút (800–1.200 lượt bình chọn/ngày).'
+    judgePoint: 'Phân công rõ rệt không chồng chéo giữa 4 CLB, giữ công suất phục vụ 3–4 khách/phút (800–1.200 lượt vote/ngày).'
   },
   station1: {
     id: 'station1',
     label: 'Trạm 1: Học tập',
     pos: [-2.8, 2.1, 2.6],
     target: [-1.65, 1.0, 0.1],
-    title: 'Trạm 1: Học tập tốt — Giải Mã Mê Cung (MAZE & AI)',
-    badge: 'Tiêu chí 1/5 • uetX',
-    club: 'CLB Điện tử & Tự động hóa (uetX)',
+    title: 'Trạm 1: Học tập tốt — Giải Mã Mê Cung & Không Gian Bay (MAZE, UAV & AI)',
+    badge: 'Tiêu chí 1/5 • uetX × ACUET',
+    club: 'uetX × CLB Hàng không Vũ trụ (ACUET)',
     summary:
-      'Trình diễn trực tiếp Robot Micromouse tự hành giải mê cung thật và xe dò line — tiền trạm nóng hổi cho Chung kết UET Makerthon ngày 17/01/2027.',
+      'Kết hợp Robot Micromouse tự hành giải mê cung thật của uetX và khu trưng bày mô hình UAV/Drone “Make in Viet Nam” cùng kiến thức Hàng không Vũ trụ & AI của ACUET.',
     specs: [
-      'Thiết bị sẵn có: Mê cung Micromouse gỗ, robot dò line, Drone trưng bày, laptop tuning',
-      'Thử thách 30–45s: Quan sát robot tìm đường + trả lời nhanh 1 câu hỏi AI/Công nghệ/9-1',
-      'Lưu ý kỹ thuật: Đặt lùi vào bóng râm bên trong trại để nắng gắt không nhiễu cảm biến hồng ngoại',
-      'Chi phí phát sinh: 0đ (tận dụng 100% tài nguyên chuẩn bị Makerthon)'
+      'Thiết bị sẵn có: Mê cung Micromouse gỗ, xe dò line (uetX) + Mô hình UAV/Drone trưng bày an toàn (ACUET)',
+      'Thử thách 30–45s: Quan sát robot tìm đường hoặc tìm hiểu nguyên lý UAV + trả lời nhanh 1 câu hỏi AI/Hàng không/09-01',
+      'An toàn ngoài trời: Đặt trong bóng râm tránh lóa cảm biến IR; UAV trưng bày cố định ngắt cánh quạt khi khách gần',
+      'Chi phí phát sinh: 0đ (tận dụng 100% thiết bị thi đấu Makerthon & UAV Buildathon)'
     ],
-    judgePoint: 'Chứng minh năng lực NCKH & lập trình nhúng thực chất của sinh viên UET.'
+    judgePoint: 'Chứng minh năng lực NCKH, lập trình nhúng và công nghệ Hàng không Vũ trụ thực chất của sinh viên UET.'
   },
   station2: {
     id: 'station2',
     label: 'Trạm 2: Thể lực',
     pos: [3.1, 2.0, 1.6],
     target: [1.65, 1.05, -0.35],
-    title: 'Trạm 2: Thể lực tốt — Phản Xạ & Bền Bỉ (STEADY HAND)',
-    badge: 'Tiêu chí 2/5 • RC',
-    club: 'UET Robotics Club (RC)',
+    title: 'Trạm 2: Thể lực tốt — Khéo Tay & Bền Bỉ (STEADY HAND)',
+    badge: 'Tiêu chí 2/5 • 5SS tự chuẩn bị',
+    club: 'CLB Sinh viên 5 Tốt (5SS)',
     summary:
-      'Tận dụng bộ game luồn dây điện khéo tay có sẵn của RC (nâng cấp đèn LED đỏ báo chạm rõ ngoài nắng) kết hợp bóp kìm lực tay / xoay Rubik bấm giờ.',
+      'Tinh gọn chỉ giữ duy nhất trò chơi luồn dây điện khéo léo do 5SS tự chuẩn bị, nâng cấp đèn LED đỏ sáng rõ song song còi báo để khách dễ chơi ngoài sân vận động ồn ào.',
     specs: [
-      'Thiết bị sẵn có: Bộ luồn dây điện rung chuông, Rubik bấm giờ, Cánh tay Robot in 3D',
-      'Cơ chế chống tắc: Giới hạn 30 giây hoặc 3 mạng chạm dây, có đèn LED đỏ sáng rõ bất chấp tiếng ồn',
-      'Chiến lược bảo vệ Cánh tay Robot: Chạy biểu diễn đón BGK & mở khung giờ vàng gắp bóng nhẹ đổi quà VIP',
-      'Chi phí phát sinh: ~50.000đ (đèn LED đỏ báo chạm + pin dự phòng)'
+      'Thiết bị tự làm: Khung dây uốn lượn + que luồn dây + mạch báo chạm đèn LED đỏ & còi (do 5SS chuẩn bị)',
+      'Luật chơi gọn 30s: Đưa vòng dây qua hết đường cong với tối đa 3 lần chạm để rèn sự khéo léo & bền bỉ cổ tay',
+      'Không phụ thuộc thiết bị phức tạp, chịu tải liên tục 8 tiếng không lo hỏng hóc hay ùn tắc',
+      'Chi phí phát sinh: ~50.000đ (dây đồng, đèn LED đỏ, pin 9V)'
     ],
-    judgePoint: 'Vừa bền bỉ chịu tải cả ngày, vừa giữ được “wow moment” Cánh tay Robot đúng lúc BGK chấm.'
+    judgePoint: 'Vận hành cực mượt, giải phóng hoàn toàn nhân lực & Cánh tay Robot của RC sang làm điểm nhấn trung tâm ở Trạm 4.'
   },
   station3: {
     id: 'station3',
@@ -126,18 +126,18 @@ export const CAMERA_PRESETS = {
     label: 'Trạm 4: Tình nguyện',
     pos: [0.0, 2.0, 2.5],
     target: [0, 1.25, -0.95],
-    title: 'Trạm 4: Tình nguyện tốt — Mầm Xanh Số & Background Cờ SV5T + RC',
+    title: 'Trạm 4: Tình nguyện tốt — Cánh Tay Robot Phân Loại Rác & Cây 5 Tốt',
     badge: 'Tiêu chí 4/5 • Vũ khí BGK',
-    club: 'uetX (IoT) × 5SS (Handmade)',
+    club: 'RC (Cánh tay Robot) × 5SS (Cây 5 Tốt)',
     summary:
-      'Điểm nhấn thị giác trung tâm: Vách sau Handmade phủ nền xanh navy, treo đối xứng Cờ CLB Sinh viên 5 Tốt (trái) và Cờ Robotics RC (phải), chính giữa là Cây Công Nghệ 5 Tốt dán tay kết hợp Lồng ươm mầm IoT trồng rau thật.',
+      'Điểm nhấn trung tâm ăn điểm tuyệt đối BGK: Cánh tay Robot in 3D của RC gắp phân loại khối rác siêu nhẹ (5–15g) vào 3 thùng rác mini handmade (Hữu cơ – Tái chế – Vô cơ), đặt ngay trước vách Handmade treo Cờ SV5T + Cờ RC & Cây Công Nghệ 5 Tốt.',
     specs: [
-      'Background Handmade: Vải nền xanh navy + dây cờ sao nối liền Cờ SV5T & Cờ RC có sẵn của 2 CLB (0đ in cờ)',
-      'Cây Công Nghệ 5 Tốt tự làm: Tạo hình thân & nhánh mạch điện bằng băng dính màu cyan + 500 lá giấy cắt tay',
-      'Lồng ươm mầm IoT uetX: Trồng rau mầm thật trước 4–5 ngày, màn hình OLED hiện nhiệt/ẩm (24°C | 78%)',
-      'Tương tác 10s: Khách chạm cảm biến bật đèn/phun sương và dán lá cam kết sống xanh 09/01 lên cây'
+      'Cánh tay Robot phân loại rác (RC): Chạy chế độ bán tự động 1 nút bấm chọn thùng rác (cấp nguồn riêng 5V/5A + 3 servo dự phòng)',
+      'Đạo cụ thân thiện: 3 thùng rác mini bằng bìa carton màu & khối xốp siêu nhẹ dán biểu tượng rác tái chế/hữu cơ/vô cơ',
+      'Cây Công Nghệ 5 Tốt (5SS): Khách dán lá giấy cam kết sống xanh 09/01 lên cây (xen kẽ trong lúc hạ nhiệt servo)',
+      'Vách sau Handmade: Treo đối xứng Cờ SV5T & Cờ RC có sẵn (0đ) + đặt Lồng ươm IoT uetX làm mô hình xanh bổ trợ'
     ],
-    judgePoint: 'Vừa tiết kiệm hàng triệu tiền in bạt, vừa thể hiện đậm nét bản sắc liên quân 5SS × RC × uetX và thông điệp xanh tái chế.'
+    judgePoint: 'Biến “Tình nguyện bằng Công nghệ – Tech for Good” thành màn trình diễn trực quan nhất sân vận động khi BGK chấm.'
   },
   station5: {
     id: 'station5',
@@ -161,21 +161,21 @@ export const CAMERA_PRESETS = {
 
 export const CLUB_ASSETS = [
   {
-    id: 'uetx',
-    short: 'uetX',
-    name: 'CLB Điện tử và Tự động hóa',
-    followers: '4,1K followers',
-    color: '#0284C7',
-    bgSoft: '#E0F2FE',
-    role: 'Chiều sâu Công nghệ & Thi công khung điện',
+    id: '5ss',
+    short: '5SS',
+    name: 'CLB Sinh viên 5 Tốt UET',
+    followers: '569 followers',
+    color: '#0B1F4B',
+    bgSoft: '#E2E8F0',
+    role: 'Đầu mối Hồ sơ, Handmade, Trạm 2 & 3, Cờ SV5T & Vote',
     count: 6,
     assets: [
-      'Mê cung & Robot Micromouse thật (đang chạy đà Chung kết UET Makerthon 17/01)',
-      'Xe dò line tự hành + sa bàn lưới thực tế',
-      'Lồng ươm mầm tự động IoT có cảm biến nhiệt/ẩm & Rover địa hình',
-      'Drone trưng bày, tay điều khiển RC, kỹ thuật điện & gia cố dây buộc chống gió'
+      'Cờ CLB Sinh viên 5 Tốt (SV5T/5SS) treo vách sau & cờ phướn cột trái (0đ)',
+      'Tự chuẩn bị & vận hành Trạm 2 (Luồn dây khéo léo LED đỏ) và Trạm 3 (Vòng quay Visa 8 ngôn ngữ)',
+      'Thi công đồ Handmade (biển tên, khung check-in carton 77 năm, Cây 5 Tốt, 3 thùng rác mini)',
+      'Đầu mối hồ sơ BTC 25/12, MC thuyết trình BGK 3 phút, Quầy Passport – QR Vote & Media'
     ],
-    shifts: '2 người trực Trạm 1 (Micromouse), 2 người trực Trạm 4 (Lồng ươm IoT & Rover), 2 người kỹ thuật điện – kết cấu – luân phiên.'
+    shifts: '1 Trại trưởng điều phối chung, 1 MC/Media, 2 người trực Trạm 2 (Luồn dây) & Trạm 3 (Visa 8 ngôn ngữ), 2 người trực Cây 5 Tốt – Quầy Passport & QR Vote.'
   },
   {
     id: 'rc',
@@ -184,49 +184,66 @@ export const CLUB_ASSETS = [
     followers: '3,4K followers',
     color: '#D97706',
     bgSoft: '#FEF3C7',
-    role: 'Nam châm Robot chuyển động, Cờ RC & Minigame',
-    count: 7,
+    role: 'Cánh tay Robot Phân Loại Rác (Trạm 4), Robot Nhện & Cờ RC',
+    count: 6,
     assets: [
-      'Cờ CLB Robotics (RC) treo vách sau & cờ đuôi nheo trang trí cột phải cổng (0đ)',
-      'Robot Nhện 4 chân (quadruped) & xe RC chạy tương tác trước cổng',
-      'Cánh tay Robot in 3D/servo (bật biểu diễn đón BGK & khung giờ vàng kéo vote)',
-      'Game luồn dây điện + Rubik bấm giờ + móc khóa RCUET có sẵn làm quà tặng'
+      'Cờ CLB Robotics (RC) treo vách sau & cờ đuôi nheo cột phải (0đ)',
+      'Cánh tay Robot in 3D/servo chủ trì Trạm 4: gắp phân loại rác bán tự động vào 3 thùng mini',
+      'Robot Nhện 4 chân (quadruped) & xe RC chạy tương tác trên thảm trước cổng (Trạm 5)',
+      'Móc khóa RCUET sẵn có làm quà kéo vote & đội kỹ thuật trực pin/servo dự phòng'
     ],
-    shifts: '2 người điều khiển Robot Nhện trước cổng, 2 người trọng tài Trạm 2 (Luồn dây & Rubik), 2 người vận hành Cánh tay Robot giờ vàng/BGK, 1 kỹ thuật trực sạc pin & sửa nhanh.'
+    shifts: '2 người điều khiển Robot Nhện trước cổng (Trạm 5), 3 người vận hành & bảo trì Cánh tay Robot phân loại rác (Trạm 4), 1 kỹ thuật trực sạc pin.'
   },
   {
-    id: '5ss',
-    short: '5SS',
-    name: 'CLB Sinh viên 5 Tốt UET',
-    followers: '569 followers',
-    color: '#0B1F4B',
-    bgSoft: '#E2E8F0',
-    role: 'Đầu mối Hồ sơ, Thủ công Handmade, Cờ SV5T & Kéo Vote',
-    count: 7,
+    id: 'uetx',
+    short: 'uetX',
+    name: 'CLB Điện tử và Tự động hóa',
+    followers: '4,1K followers',
+    color: '#0284C7',
+    bgSoft: '#E0F2FE',
+    role: 'Trạm 1 Micromouse, Mô hình IoT & Điện – Kết cấu',
+    count: 5,
     assets: [
-      'Cờ CLB Sinh viên 5 Tốt (SV5T/5SS) treo vách sau & cờ phướn trang trí cột trái cổng (0đ)',
-      'Thiết kế & làm thủ công biển tên, khung check-in carton 77 năm, Cây 5 Tốt, vòng quay Visa 8 ngôn ngữ',
-      'Đầu mối hồ sơ thiết kế nộp BTC trước 25/12/2026 & thuyết trình BGK 3 phút',
-      'Ekip Media quay Reels thực chiến, điều phối Hộ chiếu 5 Sao & QR Bình chọn'
+      'Mê cung gỗ & Robot Micromouse tự hành (đang chạy đà Chung kết UET Makerthon 17/01)',
+      'Xe dò line tự hành + sa bàn lưới thực tế tại Trạm 1',
+      'Lồng ươm mầm IoT trưng bày xanh bổ trợ cạnh Trạm 4 & Rover địa hình',
+      'Nguồn điện dự phòng (cấp nguồn riêng 5V/5A cho Cánh tay Robot Trạm 4) & gia cố chống gió'
     ],
-    shifts: '1 Trại trưởng điều phối chung, 2 MC hoạt náo & thuyết trình BGK, 2 người trực Trạm 3 (Visa 8 ngôn ngữ) & Cây 5 Tốt, 2 người trực Quầy Passport – QR Vote – Media.'
+    shifts: '3 người trực Trạm 1 (Micromouse & dò line), 2 người kỹ thuật điện dự phòng – nguồn 5V/5A – gia cố kết cấu.'
+  },
+  {
+    id: 'acuet',
+    short: 'ACUET',
+    name: 'CLB Hàng không Vũ trụ UET',
+    followers: 'UAV & AI Arena 2026',
+    color: '#4F46E5',
+    bgSoft: '#E0E7FF',
+    role: 'Công nghệ Hàng không Vũ trụ, UAV/Drone & AI (Trạm 1)',
+    count: 3,
+    assets: [
+      'Mô hình UAV / Drone “Make in Viet Nam” trưng bày an toàn tại Trạm 1 (từ UAV Buildathon 2026)',
+      'Bộ câu hỏi & trải nghiệm kiến thức Hàng không – Vũ trụ, khí động học và AI (Chung kết AI Arena 2026)',
+      'Hoàn thiện bản sắc “Trạm Vũ Trụ 5 Tốt — UET S-Tech Station” đúng nghĩa hàng không vũ trụ',
+      'Hỗ trợ thuyết minh chuyên môn với BGK & truyền thông chéo kéo vote'
+    ],
+    shifts: '3 thành viên chia 2 ca đồng trực Trạm 1 cùng uetX: thuyết minh mô hình UAV/Drone & đặt câu hỏi AI/Hàng không.'
   }
 ];
 
 export const TIMELINE_ITEMS = [
   {
     date: '22/12 – 23/12',
-    phase: 'Chốt Concept Handmade (~1 Triệu) & Đội hình 20 người',
-    owner: '3 Ban Chủ nhiệm',
+    phase: 'Chốt Liên quân 4 CLB & Concept Handmade (~1 Triệu)',
+    owner: '4 Ban Chủ nhiệm',
     urgent: false,
-    tasks: 'Chốt phương án siêu tiết kiệm dùng Cờ SV5T + Cờ RC + trang trí Handmade, chốt danh sách 20 thành viên, kiểm kê robot/cờ/móc khóa sẵn có.'
+    tasks: 'Chốt liên quân 5SS × RC × uetX × ACUET (đúng 20 thành viên), chốt phương án Trạm 2 (5SS luồn dây) & Trạm 4 (RC Cánh tay Robot phân loại rác).'
   },
   {
     date: '23/12 – 24/12',
-    phase: 'Hoàn thiện Hồ sơ Thiết kế 3m×5m',
-    owner: '5SS + duyệt RC, uetX',
+    phase: 'Hoàn thiện Hồ sơ Thiết kế 3m×5m & Mô hình 3D',
+    owner: '5SS + duyệt RC, uetX, ACUET',
     urgent: false,
-    tasks: 'Xuất ảnh mô hình 3D phương án Handmade, sơ đồ 5 trạm, thuyết minh ý tưởng tái chế – công nghệ & dự toán ~1,05 triệu gửi BTC.'
+    tasks: 'Chụp ảnh mô hình 3D phương án Handmade, hoàn thiện báo cáo 3 phần nộp BTC & dự toán ~1,05 triệu.'
   },
   {
     date: 'Sáng 25/12/2026',
@@ -237,24 +254,24 @@ export const TIMELINE_ITEMS = [
   },
   {
     date: '26/12 – 02/01',
-    phase: 'Workshop Làm đồ Handmade & Truyền thông Pre-event',
+    phase: 'Workshop Handmade, Test Robot Phân Rác & Teaser 4 CLB',
     owner: 'Toàn liên quân',
     urgent: false,
-    tasks: 'Họp 3 CLB cắt dán biển tên, khung check-in carton, biển chỉ dẫn 2 bên cổng, vòng quay Visa, 500 lá giấy; in thẻ Passport & QR ép plastic; đăng bài Teaser chéo 3 fanpage.'
+    tasks: '5SS làm bộ luồn dây LED, biển tên, khung check-in, 3 thùng rác mini & vòng quay Visa; RC lập trình nút bấm gắp rác cho Cánh tay Robot; đăng bài Teaser chéo 4 fanpage.'
   },
   {
     date: '03/01 – 06/01',
-    phase: 'Tổng duyệt (Dry-run) & Gieo mầm xanh',
+    phase: 'Tổng duyệt (Dry-run) & Test bền ngoài trời',
     owner: 'Toàn liên quân',
     urgent: false,
-    tasks: 'Treo thử Cờ SV5T + Cờ RC và đồ trang trí cổng tại Xuân Thủy, gieo hạt rau mầm trong lồng ươm IoT (trước 4–5 ngày), diễn tập thuyết trình BGK 3 phút.'
+    tasks: 'Treo thử Cờ SV5T + Cờ RC tại Xuân Thủy, test Cánh tay Robot phân loại rác với nguồn 5V/5A, test UAV trưng bày & diễn tập thuyết trình BGK 3 phút.'
   },
   {
     date: '07/01 – 08/01',
     phase: 'Đóng gói & Chuẩn bị Xe máy Tự túc',
-    owner: 'Ban Hậu cần 3 CLB',
+    owner: 'Ban Hậu cần 4 CLB',
     urgent: false,
-    tasks: 'Sạc 100% pin dự phòng/ắc-quy, bọc chống sốc robot, chia đồ gọn nhẹ chở bằng xe máy của thành viên từ Xuân Thủy ↔ HV An ninh (~10km, tiết kiệm 100% tiền thuê xe).'
+    tasks: 'Sạc 100% pin dự phòng/ắc-quy, bọc chống sốc robot & UAV, chia đồ gọn nhẹ chở bằng xe máy của thành viên từ Xuân Thủy ↔ HV An ninh (~10km).'
   },
   {
     date: '09/01/2027',
@@ -278,7 +295,7 @@ export const BUDGET_ITEMS = [
   },
   {
     category: '3. Đạo cụ Trạm 2, 3, 4 & Kẻ đường đua Robot',
-    detail: 'Đèn LED đỏ báo chạm Trạm 2, hạt rau mầm gieo lồng IoT, 500 lá giấy màu cắt tay dán Cây 5 Tốt, băng dính màu kẻ đường đua, dây rút gia cố gió',
+    detail: 'Dây đồng & LED đỏ bộ luồn dây 5SS, 3 thùng rác mini carton + khối rác xốp cho Trạm 4, 500 lá giấy Cây 5 Tốt, băng dính màu kẻ đường đua, dây rút',
     cost: 150000
   },
   {
@@ -300,24 +317,24 @@ export const RISKS = [
     fix: 'Luồn thanh tre/ống PVC nhẹ ở mép dưới cờ để giữ phẳng, buộc dây rút bản to vào khung sắt BTC; kẹp gạch/chai nước 1,5L sau chân đế khung check-in và bảng chữ A.'
   },
   {
+    title: 'Quá tải/cháy servo Cánh tay Robot phân loại rác tại Trạm 4',
+    level: 'Cao',
+    fix: 'Chỉ gắp khối xốp/giấy siêu nhẹ 5–15g ở chế độ bán tự động 1 nút bấm, cấp nguồn riêng 5V/5A, mang sẵn 3 servo dự phòng; khi nghỉ hạ nhiệt servo khách chuyển sang dán lá Cây 5 Tốt.'
+  },
+  {
+    title: 'An toàn trưng bày mô hình UAV/Drone ACUET ngoài trời đông người',
+    level: 'Đã kiểm soát',
+    fix: 'UAV trưng bày tĩnh trên giá cố định, ngắt pin/cánh quạt khi khách tiếp cận gần để đảm bảo an toàn tuyệt đối 100%.'
+  },
+  {
     title: 'Nắng gắt làm nhiễu cảm biến hồng ngoại (Micromouse/dò line)',
     level: 'Cao',
     fix: 'Đặt bàn Trạm 1 lùi sâu vào phần bóng râm sau tấm vải che hông bên trái trại & dùng hộp carton làm mái che màn hình laptop.'
   },
   {
-    title: 'Quá tải/cháy servo Cánh tay Robot khi khách bấm liên tục',
-    level: 'Đã triệt tiêu',
-    fix: 'Chuyển luồng khách đại trà Trạm 3 sang Đa ngôn ngữ 0% điện; Cánh tay Robot chỉ bật đón BGK & giờ vàng (kèm nguồn riêng 5V/5A + 3 servo dự phòng).'
-  },
-  {
-    title: 'Đồ giấy/carton handmade bị ẩm hoặc nhàu ngoài trời',
+    title: 'Đồ giấy/carton handmade bị ẩm hoặc ùn tắc hàng chờ Vote',
     level: 'Trung bình',
-    fix: 'Ép plastic toàn bộ bảng QR, thẻ Visa, biển chỉ dẫn 5 trạm; dán băng dính trong bản to phủ mặt ngoài biển tên & khung check-in.'
-  },
-  {
-    title: 'Ùn tắc hàng chờ khiến khách bỏ đi chưa kịp Vote',
-    level: 'Cao',
-    fix: 'Chỉ cần chơi 2/5 trạm (60–90s) là được đổi quà; 2 thành viên 5SS cầm tờ QR ép plastic đi dọc hàng chờ hướng dẫn quét vote trước.'
+    fix: 'Ép plastic bảng QR, thẻ Visa, biển chỉ dẫn; chỉ cần chơi 2/5 trạm (60–90s) để đổi quà và bố trí 2 bạn 5SS cầm QR đi dọc hàng chờ.'
   }
 ];
 
@@ -327,35 +344,35 @@ export const PITCH_SEGMENTS = [
     seconds: 30,
     title: 'Màn Chào Sống “Wow Moment”',
     camera: 'station5',
-    cue: 'Robot Nhện 4 chân tiến ra chào trước cổng Handmade + Cánh tay Robot gắp trao Trưởng BGK thiệp kỷ niệm 77 năm HSSV.',
+    cue: 'Robot Nhện 4 chân tiến ra chào trước cổng Handmade; MC 5SS giới thiệu liên quân 4 CLB UET.',
     script:
-      '“Kính chào Ban Giám khảo đến với Trạm Vũ Trụ 5 Tốt – UET S-Tech Station, gian trại handmade tiết kiệm chỉ khoảng 1 triệu đồng nhưng hội tụ trọn vẹn trí tuệ công nghệ từ 3 CLB Đại học Công nghệ – ĐHQGHN: 5SS, UET Robotics Club và uetX.”'
+      '“Kính chào Ban Giám khảo đến với Trạm Vũ Trụ 5 Tốt – UET S-Tech Station, gian trại handmade siêu tiết kiệm chỉ khoảng 1 triệu đồng nhưng hội tụ trọn vẹn trí tuệ công nghệ từ 4 CLB Đại học Công nghệ – ĐHQGHN: 5SS, UET Robotics Club, uetX và CLB Hàng không Vũ trụ ACUET.”'
   },
   {
     time: '0:30 – 1:45',
     seconds: 75,
-    title: 'Giải Mã “5 Cánh Sao Công Nghệ × Đa Ngôn Ngữ”',
+    title: 'Giải Mã “5 Cánh Sao Công Nghệ × Hàng Không × Đa Ngôn Ngữ”',
     camera: 'topdown',
-    cue: 'Dẫn BGK đi đúng 1 vòng chữ U (Trạm 1 uetX → Trạm 4 Eco-Tech → Trạm 2 RC → Trạm 3 Đa ngôn ngữ).',
+    cue: 'Dẫn BGK đi đúng 1 vòng chữ U (Trạm 1 uetX×ACUET → Trạm 4 Robot phân rác → Trạm 2 Luồn dây 5SS → Trạm 3 Visa).',
     script:
-      '“Thay vì tốn hàng triệu đồng in ấn tĩnh, chúng em tự tay làm đồ trang trí tái chế kết hợp cờ truyền thống của SV5T và RC, dồn toàn bộ điểm nhấn vào 5 trạm trải nghiệm sống: Học tập tốt với mê cung Micromouse; Thể lực với luồn dây LED & Cánh tay robot; Hội nhập với vòng quay Visa 8 ngôn ngữ; và Tình nguyện bằng công nghệ xanh.”'
+      '“Thay vì tốn hàng triệu đồng in ấn tĩnh, chúng em tự tay làm đồ trang trí tái chế kết hợp cờ truyền thống của SV5T và RC, dồn điểm nhấn vào 5 trạm trải nghiệm sống: Học tập tốt với mê cung Micromouse và mô hình UAV Hàng không Vũ trụ; Thể lực khéo léo với thử thách luồn dây LED; Hội nhập với vòng quay Visa 8 ngôn ngữ; và Tình nguyện bằng công nghệ xanh.”'
   },
   {
     time: '1:45 – 2:30',
     seconds: 45,
-    title: 'Điểm Nhấn Xanh, Tái Chế & Kết Nối 77 Năm 09/01',
+    title: 'Điểm Nhấn Xanh: Cánh Tay Robot Phân Loại Rác & Cây 5 Tốt',
     camera: 'station4',
-    cue: 'Chỉ trực tiếp vào rau mầm thật trong Lồng ươm IoT, Cờ SV5T + Cờ RC và tán lá giấy handmade trên Cây Công Nghệ 5 Tốt.',
+    cue: 'Bấm nút cho Cánh tay Robot RC gắp phân loại rác vào 3 thùng mini trước vách Cờ SV5T + Cờ RC & Cây Công Nghệ.',
     script:
-      '“Thưa BGK, với sinh viên Công nghệ, sáng tạo phải đi đôi với tiết kiệm và bền vững. Đây là lồng ươm mầm IoT nuôi cây thật; phía sau là vách handmade treo hai lá cờ tự hào của SV5T và RC cùng Cây Công Nghệ 5 Tốt đang nở kín hàng trăm chiếc lá cam kết sống xanh do sinh viên các trường bạn tự tay dán lên.”'
+      '“Thưa BGK, với sinh viên Công nghệ, tình nguyện không chỉ bằng đôi tay mà còn bằng giải pháp tự động hóa. Đây là Cánh tay Robot phân loại rác tự động của RC đặt ngay trước vách handmade treo hai lá cờ SV5T – RC và Cây Công Nghệ 5 Tốt đang nở kín hàng trăm chiếc lá cam kết sống xanh từ sinh viên các trường bạn.”'
   },
   {
     time: '2:30 – 3:00',
     seconds: 30,
     title: 'Mời BGK Trải Nghiệm & Chốt Slogan',
     camera: 'facade',
-    cue: 'Mời 1 giám khảo dán 1 chiếc lá kỷ niệm lên Cây Công Nghệ hoặc check-in cùng khung carton 77 năm; cả đội hô đồng thanh.',
+    cue: 'Mời 1 giám khảo bấm nút phân loại rác cùng Robot hoặc dán lá lên Cây Công Nghệ; cả đội hô đồng thanh.',
     script:
-      '“Xin trân trọng kính mời Ban Giám khảo dán chiếc lá kỷ niệm đầu tiên lên Cây Công Nghệ UET! UET S-Tech Station — Sinh viên Công nghệ, Sáng tạo để Phụng sự!”'
+      '“Xin trân trọng kính mời Ban Giám khảo trải nghiệm nút bấm phân loại rác cùng Robot và dán chiếc lá kỷ niệm lên Cây Công Nghệ UET! UET S-Tech Station — Sinh viên Công nghệ, Sáng tạo để Phụng sự!”'
   }
 ];

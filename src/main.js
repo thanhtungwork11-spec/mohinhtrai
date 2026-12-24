@@ -196,7 +196,7 @@ function renderRisks() {
       <div class="risk-item">
         <div class="risk-head">
           <strong>${r.title}</strong>
-          <span class="risk-level${r.level === 'Đã triệt tiêu' ? ' done' : ''}">${r.level}</span>
+          <span class="risk-level${r.level === 'Đã triệt tiêu' || r.level === 'Đã kiểm soát' ? ' done' : ''}">${r.level}</span>
         </div>
         <p>${r.fix}</p>
       </div>
@@ -319,7 +319,7 @@ filterTabs.querySelectorAll('.filter-tab').forEach((tab) => {
   });
 });
 
-// Budget calculator (ultra-saving ~1M VND edition)
+// Budget calculator (ultra-saving ~1M VND, split by 4 clubs)
 const chkSeeds = document.getElementById('chkSeeds');
 const inpSupport = document.getElementById('inpSupport');
 const lblSupport = document.getElementById('lblSupport');
@@ -333,7 +333,8 @@ function updateBudget() {
   const total = baseBudget + seedsExtra;
   const support = parseInt(inpSupport.value, 10);
   const net = Math.max(0, total - support);
-  const perClub = Math.round(net / 3);
+  const clubCount = Math.max(1, appState.clubs.length || 4);
+  const perClub = Math.round(net / clubCount);
 
   lblSupport.textContent = formatVND(support);
   outTotalCost.textContent = formatVND(total);
@@ -436,7 +437,6 @@ const studio = createStudioController({
 
 btnUserStudio.addEventListener('click', () => studio.open());
 
-// Initial render + load latest published content from Supabase Cloud if configured
 renderAllSections();
 updateThroughput();
 

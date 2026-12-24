@@ -84,23 +84,18 @@ function makeHotspotMarker(label, colorHex) {
   return sprite;
 }
 
-/**
- * Create a string of colorful handmade triangular bunting flags between p1 and p2 with sag
- */
 function createBuntingLine(p1, p2, sag, flagCount, colors, flagW = 0.16, flagH = 0.22) {
   const group = new THREE.Group();
   const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
   mid.y -= sag;
   const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
 
-  // Thin cotton rope
   const rope = new THREE.Mesh(
     new THREE.TubeGeometry(curve, 24, 0.008, 6, false),
     new THREE.MeshStandardMaterial({ color: '#fef3c7', roughness: 0.9 })
   );
   group.add(rope);
 
-  // Triangle shape pointing downward
   const triShape = new THREE.Shape();
   triShape.moveTo(-flagW / 2, 0);
   triShape.lineTo(flagW / 2, 0);
@@ -128,9 +123,6 @@ function createBuntingLine(p1, p2, sag, flagCount, colors, flagW = 0.16, flagH =
   return group;
 }
 
-/**
- * Create a spiral ribbon wrap around a vertical aluminum booth pole (handmade decoration)
- */
 function createSpiralRibbonPole(x, z, height, color1, color2) {
   const group = new THREE.Group();
   const turns = 6;
@@ -161,13 +153,9 @@ function createSpiralRibbonPole(x, z, height, color1, color2) {
   return group;
 }
 
-/**
- * Create a handmade club flag with wooden/PVC dowel and hanging cord (returns mesh for wind sway)
- */
 function createHangingClubFlag({ width, height, texture, rodColor = '#d97706' }) {
   const pivot = new THREE.Group();
 
-  // Top hanging rod
   const rod = new THREE.Mesh(
     new THREE.CylinderGeometry(0.015, 0.015, width + 0.12, 10),
     new THREE.MeshStandardMaterial({ color: rodColor, roughness: 0.6 })
@@ -175,7 +163,6 @@ function createHangingClubFlag({ width, height, texture, rodColor = '#d97706' })
   rod.rotation.z = Math.PI / 2;
   pivot.add(rod);
 
-  // Hanging cord triangle above rod
   const cordCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-width * 0.42, 0, 0),
     new THREE.Vector3(0, 0.16, 0),
@@ -187,7 +174,6 @@ function createHangingClubFlag({ width, height, texture, rodColor = '#d97706' })
   );
   pivot.add(cord);
 
-  // Flag fabric (hanging down from y = 0 to y = -height)
   const flagGeo = new THREE.PlaneGeometry(width, height, 6, 8);
   flagGeo.translate(0, -height / 2, 0);
   const flagMat = new THREE.MeshStandardMaterial({
@@ -199,7 +185,6 @@ function createHangingClubFlag({ width, height, texture, rodColor = '#d97706' })
   flagMesh.castShadow = true;
   pivot.add(flagMesh);
 
-  // Bottom golden fringe bar
   const fringe = new THREE.Mesh(
     new THREE.BoxGeometry(width, 0.035, 0.012),
     new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.6 })
@@ -210,9 +195,6 @@ function createHangingClubFlag({ width, height, texture, rodColor = '#d97706' })
   return pivot;
 }
 
-/**
- * Create a cluster of 3 festive balloons for gate corners (very cheap & vibrant)
- */
 function createBalloonCluster(colors) {
   const group = new THREE.Group();
   const offsets = [
@@ -244,7 +226,6 @@ function createBalloonCluster(colors) {
 }
 
 export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSelectPreset }) {
-  // Check WebGL availability
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -273,7 +254,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
-  controls.enableZoom = false; // Prevent hijacking page scroll; zoom via +/- buttons
+  controls.enableZoom = false;
   controls.enablePan = true;
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minPolarAngle = 0.12;
@@ -282,7 +263,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   controls.target.set(...presets.overview.target);
   controls.update();
 
-  // Daylight Stadium Lighting
   const hemiLight = new THREE.HemisphereLight('#f0f9ff', '#4d7c4f', 1.15);
   scene.add(hemiLight);
 
@@ -328,7 +308,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Subtle neighboring festival tents (for realistic stadium scale)
   const ghostTentMat = new THREE.MeshStandardMaterial({ color: '#eef2f6', roughness: 0.85, transparent: true, opacity: 0.72 });
   [-7.2, 7.2].forEach((tx) => {
     const g = new THREE.Group();
@@ -348,7 +327,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   const boothGroup = new THREE.Group();
   scene.add(boothGroup);
 
-  // Low-cost Reusable Picnic Tarp / Borrowed Navy Mat (5.0m x 3.0m)
   const carpet = new THREE.Mesh(
     new THREE.BoxGeometry(5.02, 0.02, 3.02),
     new THREE.MeshStandardMaterial({ color: '#162d63', roughness: 0.88 })
@@ -357,7 +335,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   carpet.receiveShadow = true;
   boothGroup.add(carpet);
 
-  // Yellow-Cyan masking tape border (handmade floor trim)
   const floorTrim = new THREE.Mesh(
     new THREE.BoxGeometry(5.08, 0.01, 3.08),
     new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.65 })
@@ -365,7 +342,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   floorTrim.position.set(0, 0.005, 0);
   boothGroup.add(floorTrim);
 
-  // White Aluminum Frame Posts (4 corners)
   const poleMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', metalness: 0.35, roughness: 0.35 });
   const polePositions = [
     [-2.46, 1.46],
@@ -380,7 +356,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     boothGroup.add(pole);
   });
 
-  // Top horizontal frame bars at y = 2.76
   const barFront = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.07, 0.07), poleMat);
   barFront.position.set(0, 2.76, 1.46);
   const barBack = barFront.clone();
@@ -391,7 +366,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   barRight.position.set(2.46, 2.76, 0);
   boothGroup.add(barFront, barBack, barLeft, barRight);
 
-  // Pitched Canopy Roof (toggleable cutaway!)
   const roofGroup = new THREE.Group();
   const roofMat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
@@ -411,7 +385,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   roofGroup.add(roofLeftSlope, roofRightSlope);
   boothGroup.add(roofGroup);
 
-  // Simple light-weight fabric side curtains (back half only, saves cost & adds shade for Station 1)
   const sidePanelMat = new THREE.MeshStandardMaterial({ color: '#0f2557', roughness: 0.9, side: THREE.DoubleSide });
   const sideLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.7, 1.5), sidePanelMat);
   sideLeft.position.set(-2.46, 1.37, -0.72);
@@ -420,17 +393,14 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(sideLeft, sideRight);
 
   // =========================================================
-  // 3. HANDMADE BUDGET GATE HEADER + BUNTING + PAPER STAR (NO CNC!)
+  // 3. HANDMADE BUDGET GATE HEADER + BUNTING + PAPER STAR
   // =========================================================
   const archGroup = new THREE.Group();
 
-  // Handmade Cardboard/Kraft-Bordered Header Banner tied to front top bar
   const archTex = createCanvasTexture(1024, 200, (ctx, w, h) => {
-    // Deep navy hand-painted / fabric banner base
     ctx.fillStyle = '#0b1f4b';
     ctx.fillRect(0, 0, w, h);
 
-    // Kraft cardboard stitched border effect (handmade craft feel!)
     ctx.strokeStyle = '#d97706';
     ctx.lineWidth = 14;
     ctx.strokeRect(7, 7, w - 14, h - 14);
@@ -440,26 +410,22 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.strokeRect(20, 20, w - 40, h - 40);
     ctx.setLineDash([]);
 
-    // Corner handmade stars
     ctx.fillStyle = '#ffc82c';
     drawCanvasStar(ctx, 72, 100, 30, 13, 5);
     ctx.fill();
     drawCanvasStar(ctx, w - 72, 100, 30, 13, 5);
     ctx.fill();
 
-    // Main title (cut-out white paper letters look)
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 56px "Be Vietnam Pro", sans-serif';
+    ctx.font = '800 54px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('UET S-TECH STATION', w / 2, 98);
 
-    // Subtitle
     ctx.fillStyle = '#ffc82c';
-    ctx.font = '700 28px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('5SS × RC × uetX  •  GIAN TRẠI SÁNG TẠO HANDMADE', w / 2, 152);
+    ctx.font = '700 26px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('5SS × RC × uetX × ACUET  •  HANDMADE ~1 TRIỆU', w / 2, 152);
   });
 
-  // Lightweight cardboard/fabric header board (4.7m x 0.62m) tied to top bar
   const archBoard = new THREE.Mesh(
     new THREE.BoxGeometry(4.72, 0.62, 0.04),
     [
@@ -475,7 +441,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   archBoard.castShadow = true;
   archGroup.add(archBoard);
 
-  // Handmade Origami / Cut-paper 3D Gold 5-Point Star on top center
   const starGeo = new THREE.ExtrudeGeometry(createStarShape(0.28, 0.12, 5), {
     depth: 0.04,
     bevelEnabled: true,
@@ -491,7 +456,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   starMesh.castShadow = true;
   archGroup.add(starMesh);
 
-  // Cut-paper White Dove Wings flanking the star (77th Student Day handmade motif)
   const wingMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.75 });
   [-1, 1].forEach((dir) => {
     const wing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.025), wingMat);
@@ -500,7 +464,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     archGroup.add(wing);
   });
 
-  // Colorful Triangle Bunting Garland strung under the front header!
   const frontBunting = createBuntingLine(
     new THREE.Vector3(-2.45, 2.74, 1.52),
     new THREE.Vector3(2.45, 2.74, 1.52),
@@ -512,15 +475,13 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(archGroup);
 
   // =========================================================
-  // 3B. REDESIGNED 2 GATE SIDES (LEFT: 5SS CHECK-IN & RIBBON | RIGHT: RC SIGNPOST & QR)
+  // 3B. REDESIGNED 2 GATE SIDES (LEFT: 5SS CHECK-IN | RIGHT: RC×uetX×ACUET & QR)
   // =========================================================
   const animatedFlags = [];
 
-  // 1) Spiral ribbon wraps on both front gate pillars (very cheap, instant festival vibe!)
-  boothGroup.add(createSpiralRibbonPole(-2.46, 1.46, 2.76, '#0b1f4b', '#ffc82c')); // Left: 5SS Navy + Gold
-  boothGroup.add(createSpiralRibbonPole(2.46, 1.46, 2.76, '#ffc82c', '#111827'));  // Right: RC Yellow + Black
+  boothGroup.add(createSpiralRibbonPole(-2.46, 1.46, 2.76, '#0b1f4b', '#ffc82c'));
+  boothGroup.add(createSpiralRibbonPole(2.46, 1.46, 2.76, '#ffc82c', '#111827'));
 
-  // 2) Corner Balloon Clusters on top of both gate pillars
   const leftBalloons = createBalloonCluster(['#0b1f4b', '#ffc82c', '#00d2ff']);
   leftBalloons.position.set(-2.55, 2.72, 1.52);
   boothGroup.add(leftBalloons);
@@ -529,7 +490,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   rightBalloons.position.set(2.55, 2.72, 1.52);
   boothGroup.add(rightBalloons);
 
-  // 3) LEFT GATE PILLAR: Vertical 5SS Pennant Banner + Handmade Hollow Cardboard Check-in Frame
   const leftPennantTex = createCanvasTexture(180, 480, (ctx, w, h) => {
     ctx.fillStyle = '#0b1f4b';
     ctx.fillRect(0, 0, w, h);
@@ -567,7 +527,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(leftPennant);
   animatedFlags.push({ obj: leftPennant, phase: 0.4, amp: 0.045 });
 
-  // Handmade Hollow Cardboard Check-in Frame (replaces expensive 1.7m printed standee!)
+  // Handmade Hollow Cardboard Check-in Frame (Left)
   const checkinGroup = new THREE.Group();
   checkinGroup.position.set(-2.96, 0, 1.55);
   checkinGroup.rotation.y = 0.3;
@@ -575,7 +535,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   const kraftMat = new THREE.MeshStandardMaterial({ color: '#c68b59', roughness: 0.88 });
   const frameNavyMat = new THREE.MeshStandardMaterial({ color: '#0b1f4b', roughness: 0.72 });
 
-  // Simple wooden/cardboard easel legs
   const legL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.45, 0.05), kraftMat);
   legL.position.set(-0.32, 0.72, -0.08);
   legL.rotation.x = 0.14;
@@ -583,7 +542,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   legR.position.x = 0.32;
   checkinGroup.add(legL, legR);
 
-  // Hollow rectangular frame (4 bars so visitors can stick their face/body behind it!)
   const fTopTex = createCanvasTexture(320, 72, (ctx, w, h) => {
     ctx.fillStyle = '#0b1f4b';
     ctx.fillRect(0, 0, w, h);
@@ -599,9 +557,9 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.fillStyle = '#0b1f4b';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
+    ctx.font = '800 19px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('UET S-TECH • 5SS × RC × uetX', w / 2, 44);
+    ctx.fillText('5SS × RC × uetX × ACUET', w / 2, 44);
   });
 
   const frameTop = new THREE.Mesh(
@@ -619,7 +577,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   const frameRight = frameLeft.clone();
   frameRight.position.x = 0.365;
 
-  // Little handmade paper star glued to top-right corner of check-in frame
   const miniStar = new THREE.Mesh(
     new THREE.ExtrudeGeometry(createStarShape(0.09, 0.04, 5), { depth: 0.015, bevelEnabled: false }),
     new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.5 })
@@ -628,39 +585,40 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   checkinGroup.add(frameTop, frameBot, frameLeft, frameRight, miniStar);
   boothGroup.add(checkinGroup);
 
-  // 4) RIGHT GATE PILLAR: Vertical RC Pennant Banner + Handmade Directional Signpost + A-Frame QR Board
+  // Right Pennant: RC × uetX × ACUET
   const rightPennantTex = createCanvasTexture(180, 480, (ctx, w, h) => {
     ctx.fillStyle = '#111827';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#ffc82c';
-    ctx.fillRect(0, 0, w, 145);
+    ctx.fillRect(0, 0, w, 138);
     ctx.strokeStyle = '#ffc82c';
     ctx.lineWidth = 10;
     ctx.strokeRect(8, 8, w - 16, h - 16);
 
-    // Gear icon for Robotics
     ctx.fillStyle = '#111827';
     ctx.beginPath();
-    ctx.arc(w / 2, 74, 34, 0, Math.PI * 2);
+    ctx.arc(w / 2, 70, 32, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffc82c';
     ctx.beginPath();
-    ctx.arc(w / 2, 74, 15, 0, Math.PI * 2);
+    ctx.arc(w / 2, 70, 14, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#ffc82c';
-    ctx.font = '800 36px "Be Vietnam Pro", sans-serif';
+    ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('RC', w / 2, 215);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('ROBOTICS', w / 2, 260);
+    ctx.fillText('RC', w / 2, 200);
     ctx.fillStyle = '#00d2ff';
     ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('× uetX', w / 2, 325);
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('uetX', w / 2, 255);
+    ctx.fillStyle = '#a78bfa';
+    ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('ACUET', w / 2, 312);
+    ctx.fillStyle = '#ffffff';
     ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('MAKE IN UET', w / 2, 395);
+    ctx.fillText('TECH × SPACE', w / 2, 385);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('MAKE IN UET', w / 2, 422);
   });
   const rightPennant = createHangingClubFlag({
     width: 0.44,
@@ -673,27 +631,27 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(rightPennant);
   animatedFlags.push({ obj: rightPennant, phase: 1.9, amp: 0.045 });
 
-  // Handmade 3-tier Directional Cardboard Signpost attached to right gate pillar
+  // Handmade 3-tier Directional Cardboard Signpost on Right Gate Pillar
   const signEntries = [
-    { text: '← TRẠM 1: MAZE (uetX)', y: 1.25, bg: '#0284c7', rot: 0.14 },
-    { text: '↑ TRẠM 4: ECO-TECH', y: 1.02, bg: '#16a34a', rot: -0.08 },
-    { text: '→ TRẠM 2-3: RC & VISA', y: 0.79, bg: '#d97706', rot: 0.1 }
+    { text: '← TRẠM 1: MAZE & UAV', y: 1.25, bg: '#0284c7', rot: 0.14 },
+    { text: '↑ TRẠM 4: ROBOT PHÂN RÁC', y: 1.02, bg: '#16a34a', rot: -0.08 },
+    { text: '→ TRẠM 2-3: DÂY & VISA', y: 0.79, bg: '#d97706', rot: 0.1 }
   ];
   signEntries.forEach((s) => {
-    const sTex = createCanvasTexture(320, 64, (ctx, w, h) => {
+    const sTex = createCanvasTexture(340, 64, (ctx, w, h) => {
       ctx.fillStyle = s.bg;
       ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 5;
       ctx.strokeRect(4, 4, w - 8, h - 8);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
+      ctx.font = '800 21px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(s.text, w / 2, h / 2 + 1);
     });
     const signBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.68, 0.15, 0.025),
+      new THREE.BoxGeometry(0.7, 0.15, 0.025),
       new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.75 })
     );
     signBoard.position.set(2.36, s.y, 1.54);
@@ -702,13 +660,13 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     boothGroup.add(signBoard);
   });
 
-  // Handmade A-Frame QR Vote Board (cardboard + laminated A3 print, super cheap!)
+  // Handmade A-Frame QR Vote Board (Right)
   const qrGroup = new THREE.Group();
   qrGroup.position.set(2.96, 0, 1.54);
   qrGroup.rotation.y = -0.28;
 
   const qrTex = createCanvasTexture(256, 380, (ctx, w, h) => {
-    ctx.fillStyle = '#c68b59'; // kraft cardboard frame
+    ctx.fillStyle = '#c68b59';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#0b1f4b';
     ctx.fillRect(14, 14, w - 28, h - 28);
@@ -756,19 +714,15 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   // =========================================================
   // 4. HANDMADE BACKGROUND WALL + HANGING SV5T (5SS) & RC FLAGS
   // =========================================================
-  // Simple dark-navy fabric backdrop with handmade paper-tape Circuit Tree in the center!
   const backdropTex = createCanvasTexture(1024, 640, (ctx, w, h) => {
-    // Plain affordable dark navy fabric/cloth background
     ctx.fillStyle = '#0d2252';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle fabric texture stripes
     ctx.fillStyle = 'rgba(255,255,255,0.025)';
     for (let x = 0; x < w; x += 28) {
       ctx.fillRect(x, 0, 12, h);
     }
 
-    // Handmade kraft/paper header strip at center-top
     ctx.fillStyle = '#c68b59';
     ctx.fillRect(w * 0.24, 34, w * 0.52, 68);
     ctx.strokeStyle = '#ffc82c';
@@ -777,9 +731,8 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 28px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('CÂY CÔNG NGHỆ 5 TỐT • HANDMADE', w / 2, 78);
+    ctx.fillText('CÂY CÔNG NGHỆ 5 TỐT • ECO-BOT', w / 2, 78);
 
-    // Center Handmade Circuit Tree (made from cyan colored tape / yarn)
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 10;
     ctx.lineCap = 'round';
@@ -801,7 +754,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     });
     ctx.stroke();
 
-    // Handmade paper leaves & sticky notes glued by visitors
     const leaves = [
       [330, 335, '#4ade80'], [375, 295, '#facc15'], [415, 355, '#86efac'],
       [360, 195, '#4ade80'], [420, 220, '#facc15'], [455, 165, '#4ade80'],
@@ -816,7 +768,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
       ctx.fill();
     });
 
-    // Bottom handmade slogan strip
     ctx.fillStyle = '#93c5fd';
     ctx.font = '700 20px "Be Vietnam Pro", sans-serif';
     ctx.fillText('ĐẠO ĐỨC  •  HỌC TẬP  •  THỂ LỰC  •  TÌNH NGUYỆN  •  HỘI NHẬP', w / 2, h - 26);
@@ -830,7 +781,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   backdropMesh.receiveShadow = true;
   boothGroup.add(backdropMesh);
 
-  // LEFT BACKGROUND FLAG: CLB SINH VIÊN 5 TỐT (SV5T / 5SS) — Real Club Flag!
+  // LEFT BACKGROUND FLAG: CLB SINH VIÊN 5 TỐT (SV5T / 5SS)
   const flag5SSTex = createCanvasTexture(360, 520, (ctx, w, h) => {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, '#091a42');
@@ -838,17 +789,14 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Gold border
     ctx.strokeStyle = '#ffc82c';
     ctx.lineWidth = 14;
     ctx.strokeRect(12, 12, w - 24, h - 24);
 
-    // Big Golden 5-Point Star (SV5T emblem)
     ctx.fillStyle = '#ffc82c';
     drawCanvasStar(ctx, w / 2, 175, 92, 39, 5);
     ctx.fill();
 
-    // Inner blue circle with "5SS"
     ctx.fillStyle = '#0b1f4b';
     ctx.beginPath();
     ctx.arc(w / 2, 178, 34, 0, Math.PI * 2);
@@ -859,7 +807,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.textBaseline = 'middle';
     ctx.fillText('5SS', w / 2, 180);
 
-    // Club name text
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
     ctx.fillText('CỜ SV5T', w / 2, 325);
@@ -881,13 +828,11 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(flag5SS);
   animatedFlags.push({ obj: flag5SS, phase: 0, amp: 0.03 });
 
-  // RIGHT BACKGROUND FLAG: UET ROBOTICS CLUB (RC) — Real Club Flag!
+  // RIGHT BACKGROUND FLAG: UET ROBOTICS CLUB (RC)
   const flagRCTex = createCanvasTexture(360, 520, (ctx, w, h) => {
-    // High-contrast RC Yellow & Black
     ctx.fillStyle = '#111827';
     ctx.fillRect(0, 0, w, h);
 
-    // Diagonal yellow band
     ctx.fillStyle = '#ffc82c';
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -897,16 +842,13 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.closePath();
     ctx.fill();
 
-    // Red accent stripe (RC identity)
     ctx.fillStyle = '#ef4444';
     ctx.fillRect(0, 278, w, 14);
 
-    // Border
     ctx.strokeStyle = '#ffc82c';
     ctx.lineWidth = 14;
     ctx.strokeRect(12, 12, w - 24, h - 24);
 
-    // Robotics Gear / Emblem in center top
     ctx.fillStyle = '#111827';
     ctx.beginPath();
     ctx.arc(w / 2, 140, 68, 0, Math.PI * 2);
@@ -920,7 +862,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     ctx.textBaseline = 'middle';
     ctx.fillText('RC', w / 2, 144);
 
-    // Bottom text
     ctx.fillStyle = '#ffc82c';
     ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
     ctx.fillText('UET ROBOTICS', w / 2, 355);
@@ -942,7 +883,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(flagRC);
   animatedFlags.push({ obj: flagRC, phase: 2.2, amp: 0.03 });
 
-  // Handmade Paper Star Bunting connecting 5SS Flag & RC Flag across the backdrop!
   const backBunting = createBuntingLine(
     new THREE.Vector3(-2.35, 2.66, -1.32),
     new THREE.Vector3(2.35, 2.66, -1.32),
@@ -952,7 +892,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   );
   boothGroup.add(backBunting);
 
-  // Helper to build neat draped festival tables (borrowed from school / Youth Union: 0 VND!)
   function makeDrapedTable(w, h, d, clothColor = '#17367a') {
     const g = new THREE.Group();
     const body = new THREE.Mesh(
@@ -973,13 +912,13 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   }
 
   // =========================================================
-  // 5. STATION 1 (LEFT, uetX): MICROMOUSE MAZE + DRONE
+  // 5. STATION 1 (LEFT, uetX × ACUET): MICROMOUSE MAZE + ACUET UAV/DRONE
   // =========================================================
   const st1Table = makeDrapedTable(0.85, 0.76, 1.75, '#17367a');
   st1Table.position.set(-1.85, 0.02, 0.08);
   boothGroup.add(st1Table);
 
-  // Wooden Micromouse Maze
+  // Wooden Micromouse Maze (uetX)
   const mazeGroup = new THREE.Group();
   mazeGroup.position.set(-1.85, 0.8, 0.35);
   const mazeBase = new THREE.Mesh(
@@ -1003,7 +942,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     mazeGroup.add(m);
   });
 
-  // Animated tiny Micromouse robot
   const mouseBot = new THREE.Mesh(
     new THREE.BoxGeometry(0.08, 0.045, 0.09),
     new THREE.MeshStandardMaterial({ color: '#22c55e', emissive: '#16a34a', emissiveIntensity: 0.35 })
@@ -1012,25 +950,32 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   mazeGroup.add(mouseBot);
   boothGroup.add(mazeGroup);
 
-  // Quadcopter Drone on display stand (uetX)
+  // ACUET UAV / Quadcopter Drone Display Stand (Aerospace Club UET)
+  const uavStand = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.1, 0.22, 14),
+    new THREE.MeshStandardMaterial({ color: '#4f46e5', roughness: 0.5 })
+  );
+  uavStand.position.set(-1.85, 0.9, -0.45);
+  boothGroup.add(uavStand);
+
   const droneGroup = new THREE.Group();
   droneGroup.position.set(-1.85, 1.07, -0.45);
   const droneBody = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 0.06, 0.16),
+    new THREE.BoxGeometry(0.18, 0.06, 0.18),
     new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.5, roughness: 0.3 })
   );
   droneGroup.add(droneBody);
   const droneProps = [];
   [
-    [-0.18, -0.18],
-    [0.18, -0.18],
-    [-0.18, 0.18],
-    [0.18, 0.18]
+    [-0.2, -0.2],
+    [0.2, -0.2],
+    [-0.2, 0.2],
+    [0.2, 0.2]
   ].forEach(([dx, dz]) => {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.025), new THREE.MeshStandardMaterial({ color: '#00d2ff' }));
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.025), new THREE.MeshStandardMaterial({ color: '#818cf8' }));
     arm.position.set(dx * 0.55, 0, dz * 0.55);
     arm.rotation.y = dx * dz > 0 ? -Math.PI / 4 : Math.PI / 4;
-    const prop = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.008, 0.02), new THREE.MeshStandardMaterial({ color: '#facc15' }));
+    const prop = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.008, 0.022), new THREE.MeshStandardMaterial({ color: '#facc15' }));
     prop.position.set(dx, 0.035, dz);
     droneProps.push(prop);
     droneGroup.add(arm, prop);
@@ -1038,166 +983,157 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(droneGroup);
 
   // =========================================================
-  // 6. STATION 4 (CENTER-BACK, uetX + 5SS): IoT SPROUT DOME + ROVER
+  // 6. STATION 4 (CENTER-BACK, RC × 5SS): ROBOTIC ARM WASTE SORTER + 3 MINI BINS
   // =========================================================
-  const st4Table = makeDrapedTable(1.65, 0.76, 0.68, '#134e4a');
+  const st4Table = makeDrapedTable(1.75, 0.76, 0.72, '#134e4a');
   st4Table.position.set(0, 0.02, -0.92);
   boothGroup.add(st4Table);
 
-  // Transparent Acrylic Seedling Incubator Dome with Real Green Sprouts
+  // Articulated 3D-printed Robotic Arm (Waste Sorting Eco-Bot by RC) in Center of Station 4
+  const armBaseGroup = new THREE.Group();
+  armBaseGroup.position.set(0.0, 0.8, -1.04);
+  const armPedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.13, 0.09, 18),
+    new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4 })
+  );
+  armPedestal.position.y = 0.045;
+  armBaseGroup.add(armPedestal);
+
+  const armJoint1 = new THREE.Group();
+  armJoint1.position.y = 0.09;
+  const link1 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.065, 0.32, 0.065),
+    new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.35 })
+  );
+  link1.position.y = 0.16;
+  armJoint1.add(link1);
+
+  const armJoint2 = new THREE.Group();
+  armJoint2.position.y = 0.32;
+  const link2 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.052, 0.28, 0.052),
+    new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4 })
+  );
+  link2.position.set(0, 0.11, 0.07);
+  link2.rotation.x = 0.75;
+  const claw = new THREE.Mesh(
+    new THREE.BoxGeometry(0.1, 0.035, 0.08),
+    new THREE.MeshStandardMaterial({ color: '#00d2ff', metalness: 0.4 })
+  );
+  claw.position.set(0, 0.21, 0.17);
+  // Lightweight foam waste cube held/sorted by the claw
+  const heldWaste = new THREE.Mesh(
+    new THREE.BoxGeometry(0.05, 0.05, 0.05),
+    new THREE.MeshStandardMaterial({ color: '#4ade80', roughness: 0.6 })
+  );
+  heldWaste.position.set(0, 0.17, 0.19);
+  armJoint2.add(link2, claw, heldWaste);
+  armJoint1.add(armJoint2);
+  armBaseGroup.add(armJoint1);
+  boothGroup.add(armBaseGroup);
+
+  // 3 Handmade Mini Waste-Sorting Bins in front of Robotic Arm (Organic / Recyclable / Non-recyclable)
+  const binSpecs = [
+    { x: -0.28, color: '#16a34a', label: 'HỮU CƠ' },
+    { x: 0.0, color: '#eab308', label: 'TÁI CHẾ' },
+    { x: 0.28, color: '#64748b', label: 'VÔ CƠ' }
+  ];
+  binSpecs.forEach((b) => {
+    const binTex = createCanvasTexture(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = b.color;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(6, 6, w - 12, h - 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.label, w / 2, h / 2);
+    });
+    const binMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.19, 0.18, 0.16),
+      [
+        new THREE.MeshStandardMaterial({ color: b.color }),
+        new THREE.MeshStandardMaterial({ color: b.color }),
+        new THREE.MeshStandardMaterial({ color: '#0f172a' }), // open top dark interior
+        new THREE.MeshStandardMaterial({ color: b.color }),
+        new THREE.MeshStandardMaterial({ map: binTex }),
+        new THREE.MeshStandardMaterial({ color: b.color })
+      ]
+    );
+    binMesh.position.set(b.x, 0.89, -0.72);
+    binMesh.castShadow = true;
+    boothGroup.add(binMesh);
+  });
+
+  // Compact supplementary IoT Sprout Dome on left side of Station 4 table (optional uetX green display)
   const domeGroup = new THREE.Group();
-  domeGroup.position.set(0.08, 0.8, -0.9);
+  domeGroup.position.set(-0.62, 0.8, -0.92);
   const domeBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 0.28, 0.09, 24),
+    new THREE.CylinderGeometry(0.16, 0.18, 0.07, 18),
     new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 })
   );
-  domeBase.position.y = 0.045;
-  const soil = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.24, 0.24, 0.03, 20),
-    new THREE.MeshStandardMaterial({ color: '#3f2e21', roughness: 0.95 })
-  );
-  soil.position.y = 0.095;
-  domeGroup.add(domeBase, soil);
-
-  // Procedural lush green sprouts inside dome
+  domeBase.position.y = 0.035;
   const sproutMat = new THREE.MeshStandardMaterial({ color: '#22c55e', roughness: 0.65 });
-  for (let i = 0; i < 24; i++) {
-    const angle = (i / 24) * Math.PI * 2 * 2.4;
-    const rad = 0.04 + (i / 24) * 0.16;
-    const stem = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.09, 5), sproutMat);
-    stem.position.set(Math.cos(angle) * rad, 0.145, Math.sin(angle) * rad);
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2;
+    const rad = 0.04 + (i % 3) * 0.035;
+    const stem = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.07, 5), sproutMat);
+    stem.position.set(Math.cos(angle) * rad, 0.095, Math.sin(angle) * rad);
     domeGroup.add(stem);
   }
-
   const glassDome = new THREE.Mesh(
-    new THREE.SphereGeometry(0.26, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshPhysicalMaterial({
-      color: '#ecfeff',
-      transparent: true,
-      opacity: 0.36,
-      roughness: 0.1,
-      metalness: 0.05
-    })
+    new THREE.SphereGeometry(0.16, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshPhysicalMaterial({ color: '#ecfeff', transparent: true, opacity: 0.36, roughness: 0.1 })
   );
-  glassDome.position.y = 0.09;
-  domeGroup.add(glassDome);
-
-  // Mini OLED Display ("24C | 78%")
-  const oledTex = createCanvasTexture(128, 64, (ctx, w, h) => {
-    ctx.fillStyle = '#020617';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, w - 4, h - 4);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 24px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('24C|78%', w / 2, h / 2);
-  });
-  const oledMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 0.08, 0.02),
-    new THREE.MeshStandardMaterial({ map: oledTex, emissive: '#0284c7', emissiveIntensity: 0.3 })
-  );
-  oledMesh.position.set(0.02, 0.06, 0.29);
-  oledMesh.rotation.x = -0.35;
-  domeGroup.add(oledMesh);
+  glassDome.position.y = 0.07;
+  domeGroup.add(domeBase, glassDome);
   boothGroup.add(domeGroup);
 
-  // Small 4-wheel educational Rover next to dome
-  const roverGroup = new THREE.Group();
-  roverGroup.position.set(-0.48, 0.84, -0.88);
-  const roverBody = new THREE.Mesh(
-    new THREE.BoxGeometry(0.26, 0.08, 0.18),
-    new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.45 })
-  );
-  roverGroup.add(roverBody);
-  const wheelMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.85 });
-  [
-    [-0.1, 0.1],
-    [0.1, 0.1],
-    [-0.1, -0.1],
-    [0.1, -0.1]
-  ].forEach(([wx, wz]) => {
-    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.035, 14), wheelMat);
-    wh.rotation.x = Math.PI / 2;
-    wh.position.set(wx, -0.02, wz);
-    roverGroup.add(wh);
-  });
-  boothGroup.add(roverGroup);
-
-  // Basket of Handmade Paper Leaves & Pens for the Tech Tree
+  // Basket of Handmade Paper Leaves & Pens for the Tech Tree on right side of Station 4 table
   const leafBasket = new THREE.Mesh(
     new THREE.BoxGeometry(0.24, 0.09, 0.18),
     new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.9 })
   );
-  leafBasket.position.set(0.54, 0.84, -0.88);
+  leafBasket.position.set(0.62, 0.84, -0.88);
   boothGroup.add(leafBasket);
 
   // =========================================================
-  // 7. STATION 2 (RIGHT-BACK, RC): WIRE BUZZ + RUBIK + ROBOTIC ARM
+  // 7. STATION 2 (RIGHT-BACK, 5SS): STEADY-HAND WIRE BUZZ ONLY (5SS DIY)
   // =========================================================
   const st23Table = makeDrapedTable(0.85, 0.76, 1.85, '#17367a');
   st23Table.position.set(1.85, 0.02, 0.12);
   boothGroup.add(st23Table);
 
-  // Steady-hand Wire Buzz Game + Glowing Red LED
+  // Handmade wooden/cardboard base for 5SS Steady-Hand Wire Buzz game
+  const wireBase = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.04, 0.76),
+    new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.8 })
+  );
+  wireBase.position.set(1.85, 0.81, -0.35);
+  boothGroup.add(wireBase);
+
   const wireCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(1.85, 0.81, -0.72),
-    new THREE.Vector3(1.78, 1.14, -0.58),
-    new THREE.Vector3(1.94, 0.99, -0.42),
-    new THREE.Vector3(1.82, 1.17, -0.28),
-    new THREE.Vector3(1.85, 0.81, -0.14)
+    new THREE.Vector3(1.85, 0.83, -0.68),
+    new THREE.Vector3(1.76, 1.18, -0.52),
+    new THREE.Vector3(1.96, 1.02, -0.35),
+    new THREE.Vector3(1.80, 1.22, -0.18),
+    new THREE.Vector3(1.85, 0.83, -0.02)
   ]);
   const wireMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(wireCurve, 28, 0.012, 8, false),
+    new THREE.TubeGeometry(wireCurve, 30, 0.013, 8, false),
     new THREE.MeshStandardMaterial({ color: '#f59e0b', metalness: 0.7, roughness: 0.25 })
   );
   boothGroup.add(wireMesh);
 
+  // Bright Red LED indicator for outdoor visibility
   const buzzLed = new THREE.Mesh(
-    new THREE.SphereGeometry(0.042, 12, 12),
+    new THREE.SphereGeometry(0.046, 12, 12),
     new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 0.9 })
   );
-  buzzLed.position.set(1.62, 0.85, -0.42);
+  buzzLed.position.set(1.64, 0.88, -0.35);
   boothGroup.add(buzzLed);
-
-  // Articulated 3D-printed Robotic Arm (gently animated)
-  const armBaseGroup = new THREE.Group();
-  armBaseGroup.position.set(1.88, 0.8, -0.02);
-  const armPedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.11, 0.08, 16),
-    new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4 })
-  );
-  armPedestal.position.y = 0.04;
-  armBaseGroup.add(armPedestal);
-
-  const armJoint1 = new THREE.Group();
-  armJoint1.position.y = 0.08;
-  const link1 = new THREE.Mesh(
-    new THREE.BoxGeometry(0.055, 0.28, 0.055),
-    new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.35 })
-  );
-  link1.position.y = 0.14;
-  armJoint1.add(link1);
-
-  const armJoint2 = new THREE.Group();
-  armJoint2.position.y = 0.28;
-  const link2 = new THREE.Mesh(
-    new THREE.BoxGeometry(0.045, 0.24, 0.045),
-    new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4 })
-  );
-  link2.position.set(0, 0.1, 0.05);
-  link2.rotation.x = 0.65;
-  const claw = new THREE.Mesh(
-    new THREE.BoxGeometry(0.09, 0.03, 0.07),
-    new THREE.MeshStandardMaterial({ color: '#00d2ff', metalness: 0.4 })
-  );
-  claw.position.set(0, 0.19, 0.14);
-  armJoint2.add(link2, claw);
-  armJoint1.add(armJoint2);
-  armBaseGroup.add(armJoint1);
-  boothGroup.add(armBaseGroup);
 
   // =========================================================
   // 8. STATION 3 (RIGHT-FRONT, 5SS): 8-LANGUAGE SPIN WHEEL + CODE BOARD
@@ -1269,7 +1205,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   spinWheelMesh.castShadow = true;
   boothGroup.add(spinWheelMesh);
 
-  // Upright Handmade Cardboard "Hello, World! x Code" Board
   const codeBoardTex = createCanvasTexture(256, 320, (ctx, w, h) => {
     ctx.fillStyle = '#c68b59';
     ctx.fillRect(0, 0, w, h);
@@ -1299,12 +1234,10 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   // =========================================================
   // 9. STATION 5 & OUTSIDE FRONT MAGNET (SPIDER ROBOT + DIY TAPE TRACK)
   // =========================================================
-  // Compact Exit / Mystery Prize Desk inside front-center-right
   const exitDesk = makeDrapedTable(0.95, 0.74, 0.48, '#0b1f4b');
   exitDesk.position.set(0.35, 0.02, 1.05);
   boothGroup.add(exitDesk);
 
-  // Handmade Cardboard Mystery Prize Box
   const prizeBox = new THREE.Mesh(
     new THREE.BoxGeometry(0.28, 0.24, 0.28),
     new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.5 })
@@ -1313,7 +1246,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   prizeBox.castShadow = true;
   boothGroup.add(prizeBox);
 
-  // Low-cost Tarp + Masking-Tape Robot Zone in front of gate
   const matTex = createCanvasTexture(512, 256, (ctx, w, h) => {
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(0, 0, w, h);
@@ -1338,7 +1270,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   frontMat.receiveShadow = true;
   boothGroup.add(frontMat);
 
-  // Animated 4-legged Quadruped Spider Robot on Front Mat
   const spiderGroup = new THREE.Group();
   spiderGroup.position.set(-0.55, 0.14, 2.3);
   const spiderBody = new THREE.Mesh(
@@ -1427,10 +1358,10 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   // 12. INTERACTIVE HOTSPOTS & RAYCASTING
   // =========================================================
   const hotspotData = [
-    { id: 'station1', label: '1', name: 'Trạm 1: Học tập (Micromouse • uetX)', pos: [-1.85, 1.6, 0.1], color: '#0284c7' },
-    { id: 'station2', label: '2', name: 'Trạm 2: Thể lực (Luồn dây & Robot • RC)', pos: [1.85, 1.6, -0.35], color: '#d97706' },
+    { id: 'station1', label: '1', name: 'Trạm 1: Học tập (Micromouse & UAV • uetX × ACUET)', pos: [-1.85, 1.6, 0.1], color: '#0284c7' },
+    { id: 'station2', label: '2', name: 'Trạm 2: Thể lực (Luồn dây khéo léo • 5SS)', pos: [1.85, 1.6, -0.35], color: '#d97706' },
     { id: 'station3', label: '3', name: 'Trạm 3: Hội nhập (Visa 8 ngôn ngữ • 5SS)', pos: [1.85, 1.65, 0.72], color: '#4f46e5' },
-    { id: 'station4', label: '4', name: 'Trạm 4: Cây Handmade, Cờ SV5T+RC & IoT', pos: [0, 1.68, -0.88], color: '#16a34a' },
+    { id: 'station4', label: '4', name: 'Trạm 4: Tình nguyện (Tay Robot phân loại rác • RC × 5SS)', pos: [0, 1.68, -0.88], color: '#16a34a' },
     { id: 'station5', label: '5', name: 'Trạm 5: Robot Nhện, Cổng Handmade & QR Vote', pos: [-0.25, 0.85, 2.05], color: '#0b1f4b' }
   ];
 
@@ -1539,40 +1470,33 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     }
 
     if (!reducedMotion) {
-      // Gentle stadium breeze on SV5T & RC flags + side pennants
       animatedFlags.forEach((f) => {
         f.obj.rotation.x = Math.sin(elapsed * 2.1 + f.phase) * f.amp;
       });
 
-      // Gentle spinning language wheel
       spinWheelMesh.rotation.x = elapsed * 0.45;
 
-      // Micromouse patrolling maze
       const mPhase = (elapsed * 0.35) % 4;
       if (mPhase < 1) mouseBot.position.set(-0.22, 0.04, 0.22 - mPhase * 0.42);
       else if (mPhase < 2) mouseBot.position.set(-0.22 + (mPhase - 1) * 0.22, 0.04, -0.2);
       else if (mPhase < 3) mouseBot.position.set(0, 0.04, -0.2 + (mPhase - 2) * 0.42);
       else mouseBot.position.set(-(mPhase - 3) * 0.22, 0.04, 0.22);
 
-      // Drone subtle hover + props spin
-      droneGroup.position.y = 1.07 + Math.sin(elapsed * 2.5) * 0.03;
+      droneGroup.position.y = 1.07 + Math.sin(elapsed * 2.5) * 0.025;
       droneProps.forEach((p) => { p.rotation.y += dt * 18; });
 
-      // Robotic arm smooth wave
-      armJoint1.rotation.y = Math.sin(elapsed * 1.1) * 0.55;
-      armJoint2.rotation.x = Math.sin(elapsed * 1.6) * 0.22;
+      // Waste-sorting Robotic Arm at Station 4 smoothly sweeping across the 3 mini bins
+      armJoint1.rotation.y = Math.sin(elapsed * 0.95) * 0.65;
+      armJoint2.rotation.x = Math.sin(elapsed * 1.9) * 0.22;
 
-      // Spider robot gentle step
       spiderGroup.position.x = -0.55 + Math.sin(elapsed * 0.7) * 0.28;
       spiderGroup.position.y = 0.14 + Math.abs(Math.sin(elapsed * 4.5)) * 0.015;
       spiderLegs.forEach((l) => {
         l.pivot.rotation.y = Math.sin(elapsed * 4.5 + l.phase) * 0.24;
       });
 
-      // Red LED subtle blink
       buzzLed.material.emissiveIntensity = 0.45 + 0.55 * Math.abs(Math.sin(elapsed * 3.0));
 
-      // Flowing visitor dots along 90s funnel
       if (flowGroup.visible) {
         flowDots.forEach((d) => {
           const u = (elapsed * 0.1 + d.offset) % 1;
@@ -1580,7 +1504,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
         });
       }
 
-      // Hotspots gentle bob
       hotspotSprites.forEach((sp, idx) => {
         sp.position.y = sp.userData.baseY + Math.sin(elapsed * 2.2 + idx) * 0.04;
       });
@@ -1591,7 +1514,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   }
   animate();
 
-  // Responsive ResizeObserver
   const ro = new ResizeObserver(() => {
     const w = container.clientWidth;
     const h = container.clientHeight;
