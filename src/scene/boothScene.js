@@ -657,28 +657,73 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   const boothGroup = new THREE.Group();
   scene.add(boothGroup);
 
+  // AAA Woven Tech Exhibition Carpet Texture (subtle runway guides + fiber grain)
+  const carpetTex = createCanvasTexture(1024, 640, (ctx, w, h) => {
+    const cGrad = ctx.createLinearGradient(0, 0, w, h);
+    cGrad.addColorStop(0, '#0d1d42');
+    cGrad.addColorStop(0.5, '#132859');
+    cGrad.addColorStop(1, '#0b1838');
+    ctx.fillStyle = cGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle woven micro-grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 24) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 24) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // Precision architectural perimeter border & center runway accent
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(22, 22, w - 44, h - 44);
+    ctx.strokeStyle = 'rgba(255, 200, 44, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, w - 72, h - 72);
+
+    // Subtle glowing center tech emblem circle on carpet
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(w / 2, h * 0.56, 110, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
   const carpet = new THREE.Mesh(
-    new THREE.BoxGeometry(5.02, 0.02, 3.02),
-    new THREE.MeshStandardMaterial({ color: '#162d63', roughness: 0.88 })
+    new THREE.BoxGeometry(5.02, 0.03, 3.02),
+    new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.78, metalness: 0.1 })
   );
-  carpet.position.set(0, 0.01, 0);
+  carpet.position.set(0, 0.015, 0);
   carpet.receiveShadow = true;
   boothGroup.add(carpet);
 
+  // AAA Emissive Perimeter Floor Frame (brushed dark aluminum + glowing cyan-gold LED edge)
   const floorTrim = new THREE.Mesh(
-    new THREE.BoxGeometry(5.12, 0.014, 3.12),
+    new THREE.BoxGeometry(5.14, 0.02, 3.14),
     new THREE.MeshStandardMaterial({
       color: '#ffc82c',
       emissive: '#38bdf8',
-      emissiveIntensity: 0.75,
-      metalness: 0.4,
-      roughness: 0.25
+      emissiveIntensity: 0.95,
+      metalness: 0.55,
+      roughness: 0.22
     })
   );
-  floorTrim.position.set(0, 0.005, 0);
+  floorTrim.position.set(0, 0.008, 0);
   boothGroup.add(floorTrim);
 
-  const poleMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', metalness: 0.35, roughness: 0.35 });
+  // AAA Brushed Steel Truss Columns + Flanged Base Anchor Plates + Corner Gussets
+  const poleMat = new THREE.MeshStandardMaterial({ color: '#dbe4f0', metalness: 0.82, roughness: 0.24 });
+  const darkSteelMat = new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.85, roughness: 0.28 });
+  const ledTubeMat = new THREE.MeshStandardMaterial({
+    color: '#ffffff',
+    emissive: '#bae6fd',
+    emissiveIntensity: 1.65,
+    roughness: 0.2
+  });
+
   const polePositions = [
     [-2.46, 1.46],
     [2.46, 1.46],
@@ -686,43 +731,91 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     [2.46, -1.46]
   ];
   polePositions.forEach(([px, pz]) => {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.78, 12), poleMat);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 2.78, 16), poleMat);
     pole.position.set(px, 1.39, pz);
     pole.castShadow = true;
     boothGroup.add(pole);
+
+    // Flanged steel anchor base plate
+    const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.04, 12), darkSteelMat);
+    basePlate.position.set(px, 0.03, pz);
+    boothGroup.add(basePlate);
+
+    // Top truss collar ring
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.08, 12), darkSteelMat);
+    collar.position.set(px, 2.74, pz);
+    boothGroup.add(collar);
+
+    // Angled structural gusset brace toward center
+    const brace = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.035, 0.035), darkSteelMat);
+    brace.position.set(px - Math.sign(px) * 0.14, 2.58, pz);
+    brace.rotation.z = Math.sign(px) * 0.72;
+    boothGroup.add(brace);
   });
 
-  const barFront = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.07, 0.07), poleMat);
+  const barFront = new THREE.Mesh(new THREE.BoxGeometry(5.04, 0.075, 0.075), poleMat);
   barFront.position.set(0, 2.76, 1.46);
   const barBack = barFront.clone();
   barBack.position.set(0, 2.76, -1.46);
-  const barLeft = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 3.0), poleMat);
+  const barLeft = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 3.04), poleMat);
   barLeft.position.set(-2.46, 2.76, 0);
   const barRight = barLeft.clone();
   barRight.position.set(2.46, 2.76, 0);
   boothGroup.add(barFront, barBack, barLeft, barRight);
 
+  // Under-truss Architectural LED Light Bars (gives booth real AAA pavilion illumination)
+  const frontLedBar = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.018, 0.022), ledTubeMat);
+  frontLedBar.position.set(0, 2.71, 1.43);
+  const leftLedBar = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.018, 2.55), ledTubeMat);
+  leftLedBar.position.set(-2.42, 2.71, 0);
+  const rightLedBar = leftLedBar.clone();
+  rightLedBar.position.set(2.42, 2.71, 0);
+  boothGroup.add(frontLedBar, leftLedBar, rightLedBar);
+
+  // AAA Tensioned Architectural Roof Canopy + Central Steel Ridge Beam
   const roofGroup = new THREE.Group();
   const roofMat = new THREE.MeshStandardMaterial({
-    color: '#ffffff',
-    roughness: 0.65,
+    color: '#f8fafc',
+    roughness: 0.44,
+    metalness: 0.06,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.94
+    opacity: 0.95
   });
-  const roofLeftSlope = new THREE.Mesh(new THREE.BoxGeometry(5.12, 0.05, 1.72), roofMat);
+  const roofLeftSlope = new THREE.Mesh(new THREE.BoxGeometry(5.16, 0.045, 1.74), roofMat);
   roofLeftSlope.position.set(0, 3.16, -0.78);
   roofLeftSlope.rotation.x = -0.46;
   roofLeftSlope.castShadow = true;
-  const roofRightSlope = new THREE.Mesh(new THREE.BoxGeometry(5.12, 0.05, 1.72), roofMat);
+  const roofRightSlope = new THREE.Mesh(new THREE.BoxGeometry(5.16, 0.045, 1.74), roofMat);
   roofRightSlope.position.set(0, 3.16, 0.78);
   roofRightSlope.rotation.x = 0.46;
   roofRightSlope.castShadow = true;
-  roofGroup.add(roofLeftSlope, roofRightSlope);
+
+  const ridgeBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 5.22, 12), darkSteelMat);
+  ridgeBeam.rotation.z = Math.PI / 2;
+  ridgeBeam.position.set(0, 3.55, 0);
+  roofGroup.add(roofLeftSlope, roofRightSlope, ridgeBeam);
   boothGroup.add(roofGroup);
 
-  const sidePanelMat = new THREE.MeshStandardMaterial({ color: '#0f2557', roughness: 0.9, side: THREE.DoubleSide });
-  const sideLeft = new THREE.Mesh(new THREE.BoxGeometry(0.025, 2.7, 1.5), sidePanelMat);
+  // AAA Architectural Tech Side Panels with Subtle Cyan Edge Trim
+  const sidePanelTex = createCanvasTexture(512, 768, (ctx, w, h) => {
+    const sg = ctx.createLinearGradient(0, 0, 0, h);
+    sg.addColorStop(0, '#091838');
+    sg.addColorStop(1, '#0e2454');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(18, 18, w - 36, h - 36);
+    ctx.strokeStyle = 'rgba(255, 200, 44, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.72);
+    ctx.lineTo(w, h * 0.56);
+    ctx.stroke();
+  });
+  const sidePanelMat = new THREE.MeshStandardMaterial({ map: sidePanelTex, roughness: 0.62, metalness: 0.18, side: THREE.DoubleSide });
+  const sideLeft = new THREE.Mesh(new THREE.BoxGeometry(0.032, 2.7, 1.5), sidePanelMat);
   sideLeft.position.set(-2.46, 1.37, -0.72);
   const sideRight = sideLeft.clone();
   sideRight.position.set(2.46, 1.37, -0.72);
@@ -901,31 +994,62 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   uetLogoImg.src = './assets/uet-logo.png';
 
   const archBoard = new THREE.Mesh(
-    new THREE.BoxGeometry(4.84, 0.72, 0.05),
+    new THREE.BoxGeometry(4.84, 0.72, 0.065),
     [
-      new THREE.MeshStandardMaterial({ color: '#00d2ff' }),
-      new THREE.MeshStandardMaterial({ color: '#00d2ff' }),
-      new THREE.MeshStandardMaterial({ color: '#0b1f4b' }),
-      new THREE.MeshStandardMaterial({ color: '#0b1f4b' }),
-      new THREE.MeshStandardMaterial({ map: archTex, roughness: 0.42 }),
-      new THREE.MeshStandardMaterial({ color: '#071a3e', roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: '#ffc82c', metalness: 0.75, roughness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: '#ffc82c', metalness: 0.75, roughness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: '#0b1f4b', metalness: 0.6, roughness: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: '#0b1f4b', metalness: 0.6, roughness: 0.35 }),
+      new THREE.MeshStandardMaterial({
+        map: archTex,
+        emissive: '#ffffff',
+        emissiveMap: archTex,
+        emissiveIntensity: 0.36,
+        roughness: 0.28,
+        metalness: 0.12
+      }),
+      new THREE.MeshStandardMaterial({ color: '#071a3e', roughness: 0.85 })
     ]
   );
   archBoard.position.set(0, 3.12, 1.5);
   archBoard.castShadow = true;
   archGroup.add(archBoard);
 
-  // Golden 5-Point Star on top center of header
+  // Twin Architectural Banner Spotlights mounted above the ONE UET header
+  [-1.55, 1.55].forEach((sx) => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 8), darkSteelMat);
+    arm.rotation.x = Math.PI / 2;
+    arm.position.set(sx, 3.48, 1.62);
+    const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.05, 0.08, 12), darkSteelMat);
+    lampHead.position.set(sx, 3.45, 1.74);
+    lampHead.rotation.x = 0.65;
+    const bulb = new THREE.Mesh(
+      new THREE.CircleGeometry(0.038, 12),
+      new THREE.MeshStandardMaterial({ color: '#fffbeb', emissive: '#fde68a', emissiveIntensity: 2.6 })
+    );
+    bulb.position.set(0, -0.042, 0);
+    bulb.rotation.x = Math.PI / 2;
+    lampHead.add(bulb);
+    archGroup.add(arm, lampHead);
+  });
+
+  // Polished Brushed-Gold 5-Point Star on top center of header
   const starGeo = new THREE.ExtrudeGeometry(createStarShape(0.26, 0.11, 5), {
-    depth: 0.04,
+    depth: 0.045,
     bevelEnabled: true,
-    bevelThickness: 0.015,
-    bevelSize: 0.015,
-    bevelSegments: 1
+    bevelThickness: 0.018,
+    bevelSize: 0.016,
+    bevelSegments: 2
   });
   const starMesh = new THREE.Mesh(
     starGeo,
-    new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.35, metalness: 0.25 })
+    new THREE.MeshStandardMaterial({
+      color: '#ffc82c',
+      emissive: '#f59e0b',
+      emissiveIntensity: 0.28,
+      roughness: 0.18,
+      metalness: 0.86
+    })
   );
   starMesh.position.set(0, 3.62, 1.52);
   starMesh.castShadow = true;
@@ -1940,6 +2064,25 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   addDimLine([-3.55, 0.08, -1.5], [-3.55, 0.08, 1.5], '3,0m SÂU', [-3.85, 0.32, 0]);
   addDimLine([2.95, 0, -1.5], [2.95, 3.6, -1.5], '3,6m CAO', [3.48, 2.05, -1.5]);
   scene.add(dimsGroup);
+
+  // AAA Subtle Holographic Floor Rings under Hero Hardware (Station 4 Robotic Arm & Station 5 Spider Robot)
+  const holoRingMat = new THREE.MeshBasicMaterial({
+    color: '#38bdf8',
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const spiderHoloRing = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.64, 48), holoRingMat);
+  spiderHoloRing.rotation.x = -Math.PI / 2;
+  spiderHoloRing.position.set(-0.55, 0.036, 2.08);
+  boothGroup.add(spiderHoloRing);
+
+  const armHoloRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.36, 40), holoRingMat);
+  armHoloRing.rotation.x = -Math.PI / 2;
+  armHoloRing.position.set(0, 0.79, -0.78);
+  boothGroup.add(armHoloRing);
 
   // =========================================================
   // 12. INTERACTIVE HOTSPOTS & RAYCASTING
