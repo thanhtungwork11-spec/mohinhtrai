@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 function createCanvasTexture(width, height, drawFn) {
   const canvas = document.createElement('canvas');
@@ -313,18 +318,28 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   renderer.toneMappingExposure = 1.08;
   container.appendChild(renderer.domElement);
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#dceeff');
-  scene.fog = new THREE.Fog('#dceeff', 18, 42);
+  renderer.toneMappingExposure = 1.12;
 
-  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#091428');
+  scene.fog = new THREE.FogExp2('#0d1b34', 0.022);
+
+  // AAA Real-time PBR IBL reflections (metallic poles, gold finials, robot chassis)
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.65;
+
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 140);
   camera.position.set(...presets.overview.pos);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
+  controls.dampingFactor = 0.065;
   controls.enableZoom = false;
   controls.enablePan = true;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 0.85;
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.minPolarAngle = 0.12;
   controls.minDistance = 2.6;
@@ -332,25 +347,271 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   controls.target.set(...presets.overview.target);
   controls.update();
 
-  const hemiLight = new THREE.HemisphereLight('#f0f9ff', '#4d7c4f', 1.15);
+  // AAA Post-Processing Pipeline (RenderPass + Selective HDR UnrealBloomPass + OutputPass)
+  const composer = new EffectComposer(renderer);
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.38, 0.55, 0.84);
+  composer.addPass(bloomPass);
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
+
+  // Procedural Atmospheric GLSL Sky Dome (dynamic across Sunset / Cyber Night / Daylight)
+  const skyUniforms = {
+    uTopColor: { value: new THREE.Color('#061229') },
+    uHorizonColor: { value: new THREE.Color('#3b2c4e') },
+    uBottomColor: { value: new THREE.Color('#0c1b2a') },
+    uSunDir: { value: new THREE.Vector3(0.65, 0.24, -0.72).normalize() },
+    uSunColor: { value: new THREE.Color('#ffae42') }
+  };
+  const skyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(68, 32, 20),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uBottomColor;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = dir.y;
+          vec3 col = h >= 0.0
+            ? mix(uHorizonColor, uTopColor, pow(clamp(h, 0.0, 1.0), 0.55))
+            : mix(uHorizonColor, uBottomColor, clamp(-h * 3.0, 0.0, 1.0));
+          float sunDot = max(dot(dir, uSunDir), 0.0);
+          col += uSunColor * (pow(sunDot, 22.0) * 0.55 + pow(sunDot, 160.0) * 1.15);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    })
+  );
+  scene.add(skyDome);
+
+  // Twinkling Starfield (visible in Sunset & Cyber Night)
+  const starCount = 520;
+  const starPos = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(0.18 + Math.random() * 0.82);
+    const r = 56;
+    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi);
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  const starGeoPts = new THREE.BufferGeometry();
+  starGeoPts.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({
+    color: '#e0f2fe',
+    size: 0.24,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false
+  });
+  const starField = new THREE.Points(starGeoPts, starMat);
+  scene.add(starField);
+
+  // Three-Point Cinematic + Stadium Lighting Rig
+  const hemiLight = new THREE.HemisphereLight('#93c5fd', '#1e293b', 0.85);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight('#fff8eb', 2.0);
-  sunLight.position.set(7.5, 11.5, 6.5);
+  const sunLight = new THREE.DirectionalLight('#ffd08a', 2.45);
+  sunLight.position.set(8.5, 9.5, 6.0);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
   sunLight.shadow.camera.near = 1;
-  sunLight.shadow.camera.far = 28;
-  sunLight.shadow.camera.left = -7.5;
-  sunLight.shadow.camera.right = 7.5;
-  sunLight.shadow.camera.top = 7.5;
-  sunLight.shadow.camera.bottom = -7.5;
-  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.camera.far = 32;
+  sunLight.shadow.camera.left = -8;
+  sunLight.shadow.camera.right = 8;
+  sunLight.shadow.camera.top = 8;
+  sunLight.shadow.camera.bottom = -8;
+  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.normalBias = 0.02;
   scene.add(sunLight);
 
-  const fillLight = new THREE.DirectionalLight('#bae6fd', 0.55);
-  fillLight.position.set(-6, 5, -4);
+  const fillLight = new THREE.DirectionalLight('#38bdf8', 0.95);
+  fillLight.position.set(-7.5, 5.5, -5.0);
   scene.add(fillLight);
+
+  // Interior Booth Accent Uplights (dramatic AAA depth on stations & crossed flags)
+  const boothWarmSpot = new THREE.PointLight('#ffcf70', 1.4, 7.5, 1.4);
+  boothWarmSpot.position.set(0, 2.65, -0.3);
+  scene.add(boothWarmSpot);
+
+  const boothCyanSpotL = new THREE.PointLight('#38bdf8', 1.15, 6.2, 1.5);
+  boothCyanSpotL.position.set(-1.75, 2.35, 0.3);
+  scene.add(boothCyanSpotL);
+
+  const boothCyanSpotR = new THREE.PointLight('#38bdf8', 1.15, 6.2, 1.5);
+  boothCyanSpotR.position.set(1.75, 2.35, 0.3);
+  scene.add(boothCyanSpotR);
+
+  // 4 Distant Stadium Floodlight Towers + Soft Volumetric Light Cones
+  const floodlightGroup = new THREE.Group();
+  const volumetricCones = [];
+  const towerMat = new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.75, roughness: 0.35 });
+  const lampEmissiveMat = new THREE.MeshStandardMaterial({
+    color: '#ffffff',
+    emissive: '#e0f2fe',
+    emissiveIntensity: 2.2
+  });
+  const coneGeo = new THREE.ConeGeometry(4.2, 13.5, 24, 1, true);
+  coneGeo.translate(0, -6.75, 0);
+
+  [
+    [-14.5, -11.5],
+    [14.5, -11.5],
+    [-15.5, 9.5],
+    [15.5, 9.5]
+  ].forEach(([tx, tz]) => {
+    const tGroup = new THREE.Group();
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 13.5, 8), towerMat);
+    mast.position.y = 6.75;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 0.45), towerMat);
+    head.position.set(0, 13.6, 0);
+    head.lookAt(0, 2.0, 0);
+    const lamps = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 0.62), lampEmissiveMat);
+    lamps.position.set(0, 0, 0.24);
+    head.add(lamps);
+
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: '#7dd3fc',
+      transparent: true,
+      opacity: 0.055,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const cone = new THREE.Mesh(coneGeo, coneMat);
+    cone.position.set(0, 13.4, 0);
+    cone.lookAt(0, 0.5, 0);
+    cone.rotateX(-Math.PI / 2);
+    volumetricCones.push(coneMat);
+
+    tGroup.add(mast, head, cone);
+    tGroup.position.set(tx, 0, tz);
+    floodlightGroup.add(tGroup);
+  });
+  scene.add(floodlightGroup);
+
+  // Floating Cinematic Bokeh / Energy Dust Motes around the booth
+  const moteCount = 240;
+  const motePositions = new Float32Array(moteCount * 3);
+  const motePhases = new Float32Array(moteCount);
+  for (let i = 0; i < moteCount; i++) {
+    motePositions[i * 3] = (Math.random() - 0.5) * 14;
+    motePositions[i * 3 + 1] = 0.25 + Math.random() * 5.2;
+    motePositions[i * 3 + 2] = (Math.random() - 0.5) * 11;
+    motePhases[i] = Math.random() * Math.PI * 2;
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+  const moteMat = new THREE.PointsMaterial({
+    color: '#fde68a',
+    size: 0.055,
+    transparent: true,
+    opacity: 0.55,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const ambientMotes = new THREE.Points(moteGeo, moteMat);
+  scene.add(ambientMotes);
+
+  // AAA Lighting Mode Controller (sunset | night | day)
+  function setLightingMode(mode = 'sunset') {
+    if (mode === 'night') {
+      scene.background.set('#040914');
+      scene.fog = new THREE.FogExp2('#060d1d', 0.026);
+      scene.environmentIntensity = 0.48;
+      skyUniforms.uTopColor.value.set('#020611');
+      skyUniforms.uHorizonColor.value.set('#0f2347');
+      skyUniforms.uBottomColor.value.set('#030812');
+      skyUniforms.uSunColor.value.set('#38bdf8');
+      starMat.opacity = 0.92;
+      hemiLight.color.set('#38bdf8');
+      hemiLight.groundColor.set('#0f172a');
+      hemiLight.intensity = 0.55;
+      sunLight.color.set('#93c5fd');
+      sunLight.intensity = 1.1;
+      fillLight.color.set('#38bdf8');
+      fillLight.intensity = 1.25;
+      boothWarmSpot.intensity = 2.1;
+      boothCyanSpotL.intensity = 1.85;
+      boothCyanSpotR.intensity = 1.85;
+      lampEmissiveMat.emissiveIntensity = 3.2;
+      volumetricCones.forEach((m) => { m.opacity = 0.085; m.color.set('#38bdf8'); });
+      moteMat.opacity = 0.78;
+      moteMat.color.set('#7dd3fc');
+      bloomPass.strength = 0.52;
+      bloomPass.threshold = 0.78;
+      renderer.toneMappingExposure = 1.15;
+    } else if (mode === 'day') {
+      scene.background.set('#cfe6ff');
+      scene.fog = new THREE.FogExp2('#d8ecff', 0.014);
+      scene.environmentIntensity = 0.9;
+      skyUniforms.uTopColor.value.set('#2b6cb0');
+      skyUniforms.uHorizonColor.value.set('#dbeefe');
+      skyUniforms.uBottomColor.value.set('#9ec5e8');
+      skyUniforms.uSunColor.value.set('#fff5d6');
+      starMat.opacity = 0.0;
+      hemiLight.color.set('#f0f9ff');
+      hemiLight.groundColor.set('#3f6e47');
+      hemiLight.intensity = 1.25;
+      sunLight.color.set('#fff8eb');
+      sunLight.intensity = 2.35;
+      fillLight.color.set('#bae6fd');
+      fillLight.intensity = 0.65;
+      boothWarmSpot.intensity = 0.45;
+      boothCyanSpotL.intensity = 0.35;
+      boothCyanSpotR.intensity = 0.35;
+      lampEmissiveMat.emissiveIntensity = 0.4;
+      volumetricCones.forEach((m) => { m.opacity = 0.0; });
+      moteMat.opacity = 0.16;
+      moteMat.color.set('#ffffff');
+      bloomPass.strength = 0.18;
+      bloomPass.threshold = 0.94;
+      renderer.toneMappingExposure = 1.06;
+    } else {
+      // Default: Golden Hour AAA Showcase
+      scene.background.set('#091428');
+      scene.fog = new THREE.FogExp2('#0e1c36', 0.02);
+      scene.environmentIntensity = 0.68;
+      skyUniforms.uTopColor.value.set('#061229');
+      skyUniforms.uHorizonColor.value.set('#3b2c4e');
+      skyUniforms.uBottomColor.value.set('#0c1b2a');
+      skyUniforms.uSunColor.value.set('#ffae42');
+      starMat.opacity = 0.55;
+      hemiLight.color.set('#93c5fd');
+      hemiLight.groundColor.set('#1e293b');
+      hemiLight.intensity = 0.85;
+      sunLight.color.set('#ffd08a');
+      sunLight.intensity = 2.45;
+      fillLight.color.set('#38bdf8');
+      fillLight.intensity = 0.95;
+      boothWarmSpot.intensity = 1.45;
+      boothCyanSpotL.intensity = 1.15;
+      boothCyanSpotR.intensity = 1.15;
+      lampEmissiveMat.emissiveIntensity = 2.2;
+      volumetricCones.forEach((m) => { m.opacity = 0.055; m.color.set('#7dd3fc'); });
+      moteMat.opacity = 0.55;
+      moteMat.color.set('#fde68a');
+      bloomPass.strength = 0.38;
+      bloomPass.threshold = 0.84;
+      renderer.toneMappingExposure = 1.12;
+    }
+  }
 
   // =========================================================
   // 1. STADIUM ARTIFICIAL TURF & CONTEXT TENTS
@@ -405,8 +666,14 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
   boothGroup.add(carpet);
 
   const floorTrim = new THREE.Mesh(
-    new THREE.BoxGeometry(5.08, 0.01, 3.08),
-    new THREE.MeshStandardMaterial({ color: '#ffc82c', roughness: 0.65 })
+    new THREE.BoxGeometry(5.12, 0.014, 3.12),
+    new THREE.MeshStandardMaterial({
+      color: '#ffc82c',
+      emissive: '#38bdf8',
+      emissiveIntensity: 0.75,
+      metalness: 0.4,
+      roughness: 0.25
+    })
   );
   floorTrim.position.set(0, 0.005, 0);
   boothGroup.add(floorTrim);
@@ -479,43 +746,90 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     const h = headerCanvas.height;
     const ctx = headerCtx;
 
-    // Sleek dark navy-blue VNU-UET gradient background
-    const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, '#071a3e');
-    grad.addColorStop(0.5, '#0b3270');
-    grad.addColorStop(1, '#071a3e');
+    // Deep architectural midnight-navy gradient (high-taste UET tech identity)
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#051024');
+    grad.addColorStop(0.48, '#0a2558');
+    grad.addColorStop(1, '#06132b');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle geometric tech accent lines
-    ctx.strokeStyle = 'rgba(0, 210, 255, 0.25)';
-    ctx.lineWidth = 3;
+    // Subtle diagonal architectural light plane (clean negative space, zero clutter)
+    ctx.save();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.065)';
     ctx.beginPath();
-    ctx.moveTo(w - 220, 0);
-    ctx.lineTo(w - 110, h);
-    ctx.moveTo(w - 160, 0);
-    ctx.lineTo(w - 50, h);
+    ctx.moveTo(w * 0.52, 0);
+    ctx.lineTo(w * 0.78, 0);
+    ctx.lineTo(w * 0.64, h);
+    ctx.lineTo(w * 0.38, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Precision aerospace-tech hairline traces on right flank
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(w - 200, 38);
+    ctx.lineTo(w - 110, 38);
+    ctx.lineTo(w - 78, 70);
+    ctx.lineTo(w - 28, 70);
+    ctx.moveTo(w - 175, h - 42);
+    ctx.lineTo(w - 95, h - 42);
+    ctx.lineTo(w - 68, h - 72);
+    ctx.lineTo(w - 28, h - 72);
     ctx.stroke();
 
-    // Crisp outer gold + cyan double frame
-    ctx.strokeStyle = '#ffc82c';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(5, 5, w - 10, h - 10);
-    ctx.strokeStyle = 'rgba(0, 210, 255, 0.65)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(18, 18, w - 36, h - 36);
+    // Small glowing optical nodes on right tech traces
+    [
+      [w - 200, 38, '#38bdf8'],
+      [w - 28, 70, '#ffc82c'],
+      [w - 175, h - 42, '#ffc82c'],
+      [w - 28, h - 72, '#38bdf8']
+    ].forEach(([nx, ny, col]) => {
+      ctx.beginPath();
+      ctx.arc(nx, ny, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+    ctx.restore();
 
-    // Left White Circle Badge holding official UET Logo
-    const logoCx = 132;
+    // Top & bottom precision brushed-gold & cyan accent bars (replaces clunky thick border)
+    const topBarGrad = ctx.createLinearGradient(0, 0, w, 0);
+    topBarGrad.addColorStop(0, '#00d2ff');
+    topBarGrad.addColorStop(0.35, '#ffc82c');
+    topBarGrad.addColorStop(0.7, '#ffc82c');
+    topBarGrad.addColorStop(1, '#00d2ff');
+    ctx.fillStyle = topBarGrad;
+    ctx.fillRect(0, 0, w, 7);
+    ctx.fillRect(0, h - 7, w, 7);
+
+    // Subtle inner hairline frame
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(16, 16, w - 32, h - 32);
+
+    // Left White Circle Badge holding official VNU-UET Logo
+    const logoCx = 136;
     const logoCy = h / 2;
-    const logoR = 82;
+    const logoR = 80;
     ctx.save();
+    // Soft ambient sapphire glow behind UET logo badge
+    const glowGrad = ctx.createRadialGradient(logoCx, logoCy, logoR * 0.6, logoCx, logoCy, logoR * 1.45);
+    glowGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+    glowGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(logoCx, logoCy, logoR * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.beginPath();
     ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#00d2ff';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#38bdf8';
     ctx.stroke();
 
     if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
@@ -526,7 +840,6 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
       const drawSize = (logoR - pad) * 2;
       ctx.drawImage(logoImg, logoCx - drawSize / 2, logoCy - drawSize / 2, drawSize, drawSize);
     } else {
-      // Fallback monogram if image fails to load
       ctx.fillStyle = '#00427a';
       ctx.font = '800 44px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = 'center';
@@ -535,32 +848,47 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     }
     ctx.restore();
 
-    // Vertical divider bar between logo and title
-    ctx.fillStyle = '#ffc82c';
-    ctx.fillRect(242, 46, 5, h - 92);
+    // Sleek vertical brushed-gold divider between logo and typography
+    const divGrad = ctx.createLinearGradient(0, 38, 0, h - 38);
+    divGrad.addColorStop(0, 'rgba(255, 200, 44, 0.15)');
+    divGrad.addColorStop(0.5, '#ffc82c');
+    divGrad.addColorStop(1, 'rgba(255, 200, 44, 0.15)');
+    ctx.fillStyle = divGrad;
+    ctx.fillRect(246, 38, 3.5, h - 76);
 
-    // Right-side title & official slogan
-    const textCenterX = 720;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 66px "Be Vietnam Pro", sans-serif';
+    // Center-aligned architectural typography block (NO "S-TECH STATION")
+    const textCenterX = 710;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText('UET S-TECH STATION', textCenterX, 118);
 
-    // Official English slogan
-    ctx.fillStyle = '#ffc82c';
-    ctx.font = '700 28px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('ONE UET – INNOVATIVE THINKING FOR THE FUTURE', textCenterX, 174);
-
-    // Small coalition tag line
-    ctx.fillStyle = '#bae6fd';
+    // 1. Subtle university kicker
+    ctx.fillStyle = '#93c5fd';
     ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('5SS  ×  RC  ×  uetX  ×  ACUET  •  VNU-UET', textCenterX, 206);
+    ctx.fillText('TRƯỜNG ĐẠI HỌC CÔNG NGHỆ – ĐHQGHN  •  VNU-UET', textCenterX, 54);
 
-    // Subtle right-side decorative star emblem
-    ctx.fillStyle = 'rgba(255, 200, 44, 0.9)';
-    drawCanvasStar(ctx, w - 95, h / 2, 34, 15, 5);
-    ctx.fill();
+    // 2. Monumental primary title: "ONE UET" (two-tone crisp white + warm gold)
+    ctx.font = '900 76px "Be Vietnam Pro", sans-serif';
+    const oneW = ctx.measureText('ONE ').width;
+    const uetW = ctx.measureText('UET').width;
+    const totalTitleW = oneW + uetW;
+    const startX = textCenterX - totalTitleW / 2;
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('ONE ', startX, 130);
+    ctx.fillStyle = '#ffc82c';
+    ctx.fillText('UET', startX + oneW, 130);
+
+    // 3. Official English slogan right beneath
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = '700 28px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('INNOVATIVE THINKING FOR THE FUTURE', textCenterX, 174);
+
+    // 4. Coalition signature bar
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('5SS  ×  RC  ×  uetX  ×  ACUET   |   S-CREATIVE ZONE 2027', textCenterX, 208);
 
     archTex.needsUpdate = true;
   }
@@ -1771,10 +2099,20 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
       hotspotSprites.forEach((sp, idx) => {
         sp.position.y = sp.userData.baseY + Math.sin(elapsed * 2.2 + idx) * 0.04;
       });
+
+      // Drift cinematic floating bokeh motes gently upward
+      const posAttr = moteGeo.attributes.position;
+      for (let i = 0; i < moteCount; i++) {
+        let py = posAttr.getY(i) + dt * 0.14;
+        if (py > 5.4) py = 0.25;
+        posAttr.setY(i, py);
+        posAttr.setX(i, posAttr.getX(i) + Math.sin(elapsed * 0.7 + motePhases[i]) * dt * 0.04);
+      }
+      posAttr.needsUpdate = true;
     }
 
     controls.update();
-    renderer.render(scene, camera);
+    composer.render();
   }
   animate();
 
@@ -1785,6 +2123,7 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    composer.setSize(w, h);
   });
   ro.observe(container);
 
@@ -1795,9 +2134,13 @@ export function initBoothScene({ container, tooltipEl, fallbackEl, presets, onSe
     setFlowVisible: (v) => { flowGroup.visible = v; },
     setDimsVisible: (v) => { dimsGroup.visible = v; },
     setRoofOpen: (open) => { roofGroup.visible = !open; },
+    setLightingMode,
+    setAutoOrbit: (on) => { controls.autoRotate = Boolean(on); },
     dispose: () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      pmremGenerator.dispose();
+      envTex.dispose();
       renderer.dispose();
     }
   };

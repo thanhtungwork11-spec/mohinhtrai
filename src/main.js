@@ -283,6 +283,26 @@ document.getElementById('btnZoomIn').addEventListener('click', () => sceneApi?.z
 document.getElementById('btnZoomOut').addEventListener('click', () => sceneApi?.zoomOut());
 document.getElementById('btnResetCam').addEventListener('click', () => selectPreset('overview'));
 
+// AAA Lighting Mode Switcher (Sunset / Cyber Night / Daylight)
+document.querySelectorAll('.lighting-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lighting-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    sceneApi?.setLightingMode(btn.dataset.light);
+  });
+});
+
+// Cinematic AAA Auto-Orbit Toggle
+let autoOrbitOn = false;
+const btnOrbit = document.getElementById('toggleOrbit');
+if (btnOrbit) {
+  btnOrbit.addEventListener('click', () => {
+    autoOrbitOn = !autoOrbitOn;
+    btnOrbit.classList.toggle('active', autoOrbitOn);
+    sceneApi?.setAutoOrbit(autoOrbitOn);
+  });
+}
+
 // Throughput calculator
 const inpRate = document.getElementById('inpRate');
 const inpConv = document.getElementById('inpConv');
