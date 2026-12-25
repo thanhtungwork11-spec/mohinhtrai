@@ -40,6 +40,13 @@ const inspSummary = document.getElementById('inspSummary');
 const inspSpecs = document.getElementById('inspSpecs');
 const inspJudge = document.getElementById('inspJudge');
 const btnUserStudio = document.getElementById('btnUserStudio');
+const canvasLoader = document.getElementById('canvasLoader');
+
+function hideCanvasLoader() {
+  if (canvasLoader) {
+    canvasLoader.classList.add('hidden');
+  }
+}
 
 // =========================================================
 // 1. RENDERERS (DRIVEN BY REACTIVE appState FOR LIVE CMS)
@@ -66,7 +73,9 @@ function renderInspector(presetId) {
   inspJudge.textContent = data.judgePoint;
 
   presetBar.querySelectorAll('.preset-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.preset === activePreset);
+    const isActive = btn.dataset.preset === activePreset;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
   });
 }
 
@@ -82,9 +91,12 @@ function renderPresetBar() {
   presetBar.innerHTML = '';
   Object.values(appState.presets).forEach((p) => {
     const btn = document.createElement('button');
-    btn.className = `preset-btn${p.id === activePreset ? ' active' : ''}`;
+    const isActive = p.id === activePreset;
+    btn.className = `preset-btn${isActive ? ' active' : ''}`;
     btn.dataset.preset = p.id;
     btn.textContent = p.label;
+    btn.title = p.title;
+    btn.setAttribute('aria-pressed', String(isActive));
     btn.addEventListener('click', () => selectPreset(p.id));
     presetBar.appendChild(btn);
   });
@@ -120,10 +132,10 @@ function renderStationCards() {
       return `
         <article class="station-card">
           <div>
-            <div class="station-num">⭐ Trạm ${idx + 1} • ${s.club}</div>
+            <div class="station-num">★ Trạm ${idx + 1} • ${s.club}</div>
             <h3>${s.title.replace(/^Trạm \d:\s*/, '')}</h3>
             <p>${s.summary}</p>
-            <ul style="margin:10px 0 0;padding-left:16px;font-size:0.8rem;color:var(--text);">
+            <ul style="margin:10px 0 0;padding-left:16px;font-size:0.8rem;color:var(--text-body);">
               ${s.specs.slice(0, 2).map((sp) => `<li style="margin-bottom:4px;">${sp}</li>`).join('')}
             </ul>
           </div>
@@ -152,7 +164,7 @@ function renderRoster(clubId = activeClubFilter) {
           <span style="font-size:0.76rem;color:var(--text-muted);font-weight:600;">Chia 2 ca (Sáng / Chiều)</span>
         </div>
         <h4 style="margin:0 0 6px;color:var(--navy);">${c.name}</h4>
-        <p style="margin:0;font-size:0.84rem;color:var(--text);">${c.shifts}</p>
+        <p style="margin:0;font-size:0.84rem;color:var(--text-body);">${c.shifts}</p>
       </div>
     `
     )
@@ -216,7 +228,7 @@ function renderPitchCards() {
           <button class="fly-btn" data-pitch-cam="${seg.camera}">Góc 3D tương ứng ↑</button>
         </div>
         <h4 style="margin:0 0 8px;color:var(--navy);font-size:0.98rem;">${seg.title}</h4>
-        <p style="margin:0;font-size:0.84rem;color:var(--text);font-style:italic;">${seg.script}</p>
+        <p style="margin:0;font-size:0.84rem;color:var(--text-body);font-style:italic;">${seg.script}</p>
         <div class="pitch-cue">🎬 Hành động minh họa: ${seg.cue}</div>
       </article>
     `
@@ -249,59 +261,76 @@ sceneApi = initBoothScene({
   tooltipEl: document.getElementById('hoverTooltip'),
   fallbackEl: document.getElementById('webglFallback'),
   presets: appState.presets,
-  onSelectPreset: (id) => selectPreset(id)
+  onSelectPreset: (id) => selectPreset(id),
+  onReady: hideCanvasLoader
 });
 
-let flowOn = true;
-let dimsOn = true;
+if (!sceneApi) {
+  hideCanvasLoader();
+} else {
+  // Fallback reveal after first painted frame in case scene doesn't invoke onReady synchronously
+  requestAnimationFrame(() => requestAnimationFrame(hideCanvasLoader));
+}
+
+// Clean architectural hero defaults: daylight morning, clean uncluttered view (toggleable anytime)
+let flowOn = false;
+let dimsOn = false;
 let roofOpen = false;
+let autoOrbitOn = false;
+
+sceneApi?.setLightingMode?.('morning');
+sceneApi?.setFlowVisible?.(false);
+sceneApi?.setDimsVisible?.(false);
 
 const btnFlow = document.getElementById('toggleFlow');
 const btnDims = document.getElementById('toggleDims');
 const btnRoof = document.getElementById('toggleRoof');
+const btnOrbit = document.getElementById('toggleOrbit');
 
 btnFlow.addEventListener('click', () => {
   flowOn = !flowOn;
   btnFlow.classList.toggle('active', flowOn);
-  sceneApi?.setFlowVisible(flowOn);
+  sceneApi?.setFlowVisible?.(flowOn);
 });
 
 btnDims.addEventListener('click', () => {
   dimsOn = !dimsOn;
   btnDims.classList.toggle('active', dimsOn);
-  sceneApi?.setDimsVisible(dimsOn);
+  sceneApi?.setDimsVisible?.(dimsOn);
 });
 
 btnRoof.addEventListener('click', () => {
   roofOpen = !roofOpen;
   btnRoof.classList.toggle('active', roofOpen);
-  btnRoof.textContent = roofOpen ? '⛺ Đóng mái bạt lại' : '⛺ Mở mái xem bên trong';
-  sceneApi?.setRoofOpen(roofOpen);
+  btnRoof.textContent = roofOpen ? '⛺ Đóng mái' : '⛺ Mở mái';
+  sceneApi?.setRoofOpen?.(roofOpen);
 });
 
-document.getElementById('btnZoomIn').addEventListener('click', () => sceneApi?.zoomIn());
-document.getElementById('btnZoomOut').addEventListener('click', () => sceneApi?.zoomOut());
-document.getElementById('btnResetCam').addEventListener('click', () => selectPreset('overview'));
-
-// AAA Lighting Mode Switcher (Sunset / Cyber Night / Daylight)
-document.querySelectorAll('.lighting-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.lighting-btn').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    sceneApi?.setLightingMode(btn.dataset.light);
-  });
-});
-
-// Cinematic AAA Auto-Orbit Toggle
-let autoOrbitOn = false;
-const btnOrbit = document.getElementById('toggleOrbit');
 if (btnOrbit) {
   btnOrbit.addEventListener('click', () => {
     autoOrbitOn = !autoOrbitOn;
     btnOrbit.classList.toggle('active', autoOrbitOn);
-    sceneApi?.setAutoOrbit(autoOrbitOn);
+    sceneApi?.setAutoOrbit?.(autoOrbitOn);
   });
 }
+
+document.getElementById('btnZoomIn').addEventListener('click', () => sceneApi?.zoomIn?.());
+document.getElementById('btnZoomOut').addEventListener('click', () => sceneApi?.zoomOut?.());
+document.getElementById('btnResetCam').addEventListener('click', () => selectPreset('overview'));
+
+// Daytime Lighting Switcher (Morning 09:00 / Noon 13:30 / Afternoon 16:30)
+document.querySelectorAll('.lighting-btn').forEach((btn) => {
+  btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lighting-btn').forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    sceneApi?.setLightingMode?.(btn.dataset.light);
+  });
+});
 
 // Throughput calculator
 const inpRate = document.getElementById('inpRate');
@@ -339,7 +368,7 @@ filterTabs.querySelectorAll('.filter-tab').forEach((tab) => {
   });
 });
 
-// Budget calculator (ultra-saving ~1M VND, split by 4 clubs)
+// Budget calculator
 const chkSeeds = document.getElementById('chkSeeds');
 const inpSupport = document.getElementById('inpSupport');
 const lblSupport = document.getElementById('lblSupport');
