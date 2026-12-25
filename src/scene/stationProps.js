@@ -2714,12 +2714,7 @@ function buildWasteSortingBinsAndBlocks(mats) {
     root.add(st4);
   }
 
-  // Backdrop Circuit Tree 3D Sticky-Notes Cluster
-  if (zones.circuitTreeWall) {
-    const treeLeaves = buildCircuitTreeStickyNotes(zones.circuitTreeWall, mats);
-    tagInteractable(treeLeaves, 'station4', 'Cây Công Nghệ 5 Tốt — Lá cam kết sống xanh', interactables);
-    root.add(treeLeaves);
-  }
+  // Backdrop Circuit Tree sticky-notes removed (clean white backdrop requested)
 
   // --------------------------------------------------------------------------
   // TRẠM 5 & FRONT MAGNET (Check-in, Quadruped, Prize Box & QR Vote)
